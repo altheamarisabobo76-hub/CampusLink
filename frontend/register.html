@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create student account · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth-page="register">
+
+<div class="auth-page">
+  <aside class="auth-side">
+    <div class="auth-brand">
+      <div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#0d9488);display:grid;place-items:center;font-weight:800;color:#fff;">CL</div>
+      <div>
+        <div style="color:#fff;font-weight:750;font-size:1.15rem;line-height:1.1;">CampusLink</div>
+        <div style="color:#7c8aa5;font-size:.68rem;letter-spacing:1.4px;text-transform:uppercase;">Student self-registration</div>
+      </div>
+    </div>
+    <div>
+      <h1>Start your campus journey.</h1>
+      <p>Create your student account to view your schedule, track attendance, check grades and receive official announcements from your instructors and the registrar.</p>
+      <ul class="auth-features">
+        <li><span class="tick">✓</span><span>Your student number links your academic records securely.</span></li>
+        <li><span class="tick">✓</span><span>Passwords are hashed with BCrypt — never stored as plain text.</span></li>
+        <li><span class="tick">✓</span><span>You can update your contact details any time in My Profile.</span></li>
+      </ul>
+    </div>
+    <div style="position:relative;z-index:1;color:#8193ad;font-size:.76rem;">
+      Already registered? <a href="/index.html" style="color:#93c5fd;">Sign in instead</a>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h2>Create student account</h2>
+      <p class="sub mb-4">All fields marked * are required.</p>
+      <div id="authAlert"></div>
+      <div id="registrationNotice"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="regStudentNumber">Student number *</label>
+            <input class="form-control" id="regStudentNumber" name="studentNumber" placeholder="2026-0001" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regFullName">Full name *</label>
+            <input class="form-control" id="regFullName" name="fullName" placeholder="Juan Dela Cruz" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regUsername">Username *</label>
+            <input class="form-control" id="regUsername" name="username" autocomplete="username" placeholder="juan.delacruz" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regEmail">Email *</label>
+            <input class="form-control" id="regEmail" name="email" type="email" autocomplete="email" placeholder="juan@campuslink.edu" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regPassword">Password *</label>
+            <input class="form-control" id="regPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regConfirm">Confirm password *</label>
+            <input class="form-control" id="regConfirm" name="confirmPassword" type="password" autocomplete="new-password" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regProgram">Program *</label>
+            <select class="form-select" id="regProgram" name="program" required>
+              <option value="">Select program</option>
+              <option>BS Information Technology</option>
+              <option>BS Computer Science</option>
+              <option>BS Business Administration</option>
+              <option>Bachelor of Secondary Education</option>
+            </select>
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label" for="regYear">Year *</label>
+            <select class="form-select" id="regYear" name="yearLevel" required>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label" for="regSection">Section</label>
+            <input class="form-control" id="regSection" name="section" placeholder="BSIT-1A">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="regPhone">Mobile number</label>
+            <input class="form-control" id="regPhone" name="phone" placeholder="0917-000-0000">
+          </div>
+        </div>
+        <button class="btn btn-primary w-100 py-2 mt-4" type="submit" id="registerSubmit">Create account</button>
+      </form>
+      <div class="text-center mt-3" style="font-size:.82rem;">
+        Already have an account? <a href="/index.html" class="fw-semibold">Sign in</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedules · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="schedules">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Schedules</h2>
+        <p class="page-description" id="scheduleDescription">Weekly class timetable, rooms and instructors.</p>
+      </div>
+      <button class="btn btn-primary" id="addScheduleBtn" type="button">Add schedule</button>
+    </div>
+
+    <div class="filter-bar" id="scheduleFilterBar">
+      <div class="filter-item search">
+        <label class="form-label" for="scheduleSearch">Search</label>
+        <input class="form-control" id="scheduleSearch" placeholder="Subject, section or room">
+      </div>
+      <div class="filter-item" style="max-width:160px;">
+        <label class="form-label" for="scheduleDayFilter">Day</label>
+        <select class="form-select" id="scheduleDayFilter">
+          <option value="">All days</option>
+          <option>MONDAY</option><option>TUESDAY</option><option>WEDNESDAY</option>
+          <option>THURSDAY</option><option>FRIDAY</option><option>SATURDAY</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="scheduleSubjectFilter">Subject</label>
+        <select class="form-select" id="scheduleSubjectFilter"><option value="">All subjects</option></select>
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="scheduleInstructorFilter">Instructor</label>
+        <select class="form-select" id="scheduleInstructorFilter"><option value="">All instructors</option></select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" id="scheduleSearchBtn" type="button">Search</button>
+        <button class="btn btn-light border" id="scheduleResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="card-surface mb-3">
+      <div class="card-header-flex"><h2>Weekly timetable</h2><span class="text-muted-2" style="font-size:.74rem;" id="scheduleCount"></span></div>
+      <div class="card-body-pad">
+        <div class="table-responsive" id="scheduleWeek"></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Instructor</th>
+              <th>Day &amp; time</th>
+              <th>Section</th>
+              <th>Room</th>
+              <th>Enrolled</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="schedulesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="scheduleForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="scheduleModalTitle">Add schedule</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="scheduleId">
+          <div id="scheduleFormAlert"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleSubject">Subject *</label>
+              <select class="form-select" id="scheduleSubject" name="subjectId" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleInstructor">Instructor *</label>
+              <select class="form-select" id="scheduleInstructor" name="instructorId" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleClassroom">Classroom *</label>
+              <select class="form-select" id="scheduleClassroom" name="classroomId" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleDay">Day *</label>
+              <select class="form-select" id="scheduleDay" name="dayOfWeek" required>
+                <option value="MONDAY">Monday</option><option value="TUESDAY">Tuesday</option>
+                <option value="WEDNESDAY">Wednesday</option><option value="THURSDAY">Thursday</option>
+                <option value="FRIDAY">Friday</option><option value="SATURDAY">Saturday</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="scheduleStart">Start time *</label>
+              <input class="form-control" id="scheduleStart" name="startTime" type="time" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="scheduleEnd">End time *</label>
+              <input class="form-control" id="scheduleEnd" name="endTime" type="time" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="scheduleSection">Section *</label>
+              <input class="form-control" id="scheduleSection" name="section" required maxlength="40" placeholder="BSIT-3A">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="scheduleStatus">Status</label>
+              <select class="form-select" id="scheduleStatus" name="status">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleSemester">Semester *</label>
+              <select class="form-select" id="scheduleSemester" name="semester" required>
+                <option>First Semester</option>
+                <option>Second Semester</option>
+                <option>Summer</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="scheduleYear">Academic year *</label>
+              <input class="form-control" id="scheduleYear" name="academicYear" required maxlength="20" placeholder="2026-2027">
+            </div>
+          </div>
+          <div class="form-text mt-2">Schedules cannot overlap in the same room or for the same instructor. The backend validates conflicts.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="scheduleSaveBtn">Save schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="scheduleStudentsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="scheduleStudentsTitle">Enrolled students</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="scheduleStudentsBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/schedules.js"></script>
+</body>
+</html>

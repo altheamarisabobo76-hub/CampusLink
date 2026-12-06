@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity Logs · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="activity-logs">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Activity Logs</h2>
+        <p class="page-description">Audit trail of sign-ins, record changes, exports and system events.</p>
+      </div>
+      <button class="btn btn-light border" id="activityRefreshBtn" type="button">Refresh</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-item search">
+        <label class="form-label" for="activitySearch">Search</label>
+        <input class="form-control" id="activitySearch" placeholder="User, description or entity">
+      </div>
+      <div class="filter-item" style="max-width:180px;">
+        <label class="form-label" for="activityAction">Action</label>
+        <input class="form-control" id="activityAction" placeholder="e.g. GRADE_CREATE">
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="activityFrom">From</label>
+        <input class="form-control" id="activityFrom" type="datetime-local">
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="activityTo">To</label>
+        <input class="form-control" id="activityTo" type="datetime-local">
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" id="activityApplyBtn" type="button">Apply</button>
+        <button class="btn btn-light border" id="activityResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3" id="activityStats"></div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Action</th>
+              <th>Entity</th>
+              <th>Description</th>
+              <th>IP address</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody id="activityTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <span class="text-muted-2" style="font-size:.76rem;" id="activityCount"></span>
+      <span class="text-muted-2" style="font-size:.76rem;">Showing up to 200 most recent records.</span>
+    </div>
+  </main>
+</div>
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/activity-logs.js"></script>
+</body>
+</html>

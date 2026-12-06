@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# CampusLink - files that should not be committed
+# ---------------------------------------------------------------------------
+
+# Maven build output
+backend/target/
+*.class
+
+# IDE and editor settings
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and local runtime files
+*.log
+logs/
+run/
+
+# Environment overrides (keep secrets out of source control)
+.env
+.env.*
+!.env.example
+
+# Local database dumps created while testing
+*.sql.bak
+database/backup/

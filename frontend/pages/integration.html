@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integration Monitor · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="integration">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Integration Monitor</h2>
+        <p class="page-description">RabbitMQ event flow, queue depth, database health and system information.</p>
+      </div>
+      <button class="btn btn-light border" id="integrationRefreshBtn" type="button">Refresh status</button>
+    </div>
+
+    <div class="row g-3 mb-3" id="integrationStatusCards">
+      <div class="col-12 text-center py-4 text-muted-2"><span class="spinner-border spinner-border-sm me-2"></span>Checking integrations...</div>
+    </div>
+
+    <div class="row g-3 mb-3" id="integrationEventStats"></div>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card-surface">
+          <div class="card-header-flex">
+            <h2>Event log</h2>
+            <span class="text-muted-2" style="font-size:.72rem;" id="integrationEventCount"></span>
+          </div>
+          <div class="card-body-pad pb-2">
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+              <div class="flex-grow-1" style="min-width:180px;">
+                <label class="form-label" for="eventSearch">Search</label>
+                <input class="form-control" id="eventSearch" placeholder="Event type, routing key or ID">
+              </div>
+              <div style="min-width:170px;">
+                <label class="form-label" for="eventStatusFilter">Status</label>
+                <select class="form-select" id="eventStatusFilter">
+                  <option value="">All statuses</option>
+                  <option>PENDING</option>
+                  <option>PUBLISHED</option>
+                  <option>CONSUMED</option>
+                  <option>FALLBACK_PROCESSED</option>
+                  <option>FAILED</option>
+                </select>
+              </div>
+              <div style="min-width:100px;">
+                <label class="form-label" for="eventLimit">Limit</label>
+                <select class="form-select" id="eventLimit">
+                  <option>25</option>
+                  <option selected>50</option>
+                  <option>100</option>
+                  <option>200</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" id="eventApplyBtn" type="button">Apply</button>
+                <button class="btn btn-light border" id="eventResetBtn" type="button">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th class="text-center">Retries</th>
+                  <th>Created</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-surface mb-3">
+          <div class="card-header-flex"><h2>Queue depth</h2></div>
+          <div class="card-body-pad" id="integrationQueueDepth"></div>
+        </div>
+        <div class="card-surface">
+          <div class="card-header-flex"><h2>System information</h2></div>
+          <div class="card-body-pad" id="integrationSystemInfo"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="eventDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Event detail</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="eventDetailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="eventRetryBtn">Retry event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/integration.js"></script>
+</body>
+</html>

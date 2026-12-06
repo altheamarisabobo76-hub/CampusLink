@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attendance · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="attendance">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Attendance</h2>
+        <p class="page-description" id="attendanceDescription">Daily attendance records and per-student summaries.</p>
+      </div>
+      <button class="btn btn-primary" id="recordAttendanceBtn" type="button">Record attendance</button>
+    </div>
+
+    <div class="row g-3 mb-3" id="attendanceStats"></div>
+
+    <div class="filter-bar" id="attendanceFilterBar">
+      <div class="filter-item">
+        <label class="form-label" for="attendanceFrom">From</label>
+        <input class="form-control" id="attendanceFrom" type="date">
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="attendanceTo">To</label>
+        <input class="form-control" id="attendanceTo" type="date">
+      </div>
+      <div class="filter-item" id="attendanceScheduleFilterWrap">
+        <label class="form-label" for="attendanceScheduleFilter">Class</label>
+        <select class="form-select" id="attendanceScheduleFilter"><option value="">All classes</option></select>
+      </div>
+      <div class="filter-item" style="max-width:170px;">
+        <label class="form-label" for="attendanceStatusFilter">Status</label>
+        <select class="form-select" id="attendanceStatusFilter">
+          <option value="">All statuses</option>
+          <option>PRESENT</option><option>ABSENT</option><option>LATE</option><option>EXCUSED</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" id="attendanceSearchBtn" type="button">Apply</button>
+        <button class="btn btn-light border" id="attendanceResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Subject</th>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Recorded by</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="text-muted-2 mt-2" style="font-size:.76rem;" id="attendanceCount"></div>
+  </main>
+</div>
+
+<div class="modal fade" id="recordAttendanceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="recordAttendanceForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">Record attendance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="recordAttendanceAlert"></div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-7">
+              <label class="form-label" for="recordSchedule">Class *</label>
+              <select class="form-select" id="recordSchedule" required></select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="recordDate">Attendance date *</label>
+              <input class="form-control" id="recordDate" type="date" required>
+            </div>
+          </div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="form-label mb-0">Class roster</span>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-outline-primary" type="button" id="markAllPresent">Mark all present</button>
+            </div>
+          </div>
+          <div id="recordRoster">
+            <div class="text-center text-muted-2 py-4">Select a class and date to load the roster.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="recordAttendanceSaveBtn">Save attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="attendanceEditModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="attendanceEditForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">Edit attendance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editAttendanceId">
+          <div id="attendanceEditAlert"></div>
+          <div class="mb-3">
+            <label class="form-label" for="editAttendanceStatus">Status *</label>
+            <select class="form-select" id="editAttendanceStatus" required>
+              <option>PRESENT</option><option>ABSENT</option><option>LATE</option><option>EXCUSED</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="editAttendanceRemarks">Remarks</label>
+            <textarea class="form-control" id="editAttendanceRemarks" rows="2" maxlength="255"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="attendanceEditSaveBtn">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/attendance.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth-page="login">
+
+<div class="auth-page">
+  <aside class="auth-side">
+    <div class="auth-brand">
+      <div class="brand-mark" style="width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#0d9488);display:grid;place-items:center;font-weight:800;color:#fff;">CL</div>
+      <div>
+        <div class="brand-name" style="color:#fff;font-weight:750;font-size:1.15rem;line-height:1.1;">CampusLink</div>
+        <div class="brand-sub" style="color:#7c8aa5;font-size:.68rem;letter-spacing:1.4px;text-transform:uppercase;">Integrated Student &amp; Campus Management</div>
+      </div>
+    </div>
+
+    <div>
+      <h1>One platform for the whole campus.</h1>
+      <p>Manage students, instructors, schedules, attendance, grades and announcements from a single, secure workspace built for the way your institution actually works.</p>
+      <ul class="auth-features">
+        <li><span class="tick">✓</span><span>Role-based access for students, instructors, administrators and system administrators.</span></li>
+        <li><span class="tick">✓</span><span>Live dashboards with attendance and grade analytics.</span></li>
+        <li><span class="tick">✓</span><span>RabbitMQ event-driven notifications with graceful offline fallback.</span></li>
+        <li><span class="tick">✓</span><span>CSV and PDF report exports generated from real MySQL data.</span></li>
+      </ul>
+    </div>
+
+    <div style="position:relative;z-index:1;color:#8193ad;font-size:.76rem;">
+      &copy; <span id="authYear"></span> <span id="authInstitution">CampusLink</span> · Academic Year <span id="authAy">—</span>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-lg-none d-flex align-items-center gap-2">
+          <div style="width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#0d9488);display:grid;place-items:center;color:#fff;font-weight:800;font-size:.85rem;">CL</div>
+          <strong>CampusLink</strong>
+        </div>
+        <span class="badge-soft blue ms-auto">Secure sign in</span>
+      </div>
+
+      <h2>Welcome back</h2>
+      <p class="sub mb-4">Use your CampusLink account to continue.</p>
+
+      <div id="authAlert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="loginUsername">Username or email</label>
+          <input class="form-control" id="loginUsername" name="username" autocomplete="username" placeholder="student01" required>
+          <div class="invalid-feedback">Enter your username or email.</div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between">
+            <label class="form-label" for="loginPassword">Password</label>
+            <a class="form-text" href="/forgot-password.html">Forgot password?</a>
+          </div>
+          <div class="input-group">
+            <input class="form-control" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+            <button class="btn btn-outline-secondary" type="button" id="togglePassword" aria-label="Show password">Show</button>
+          </div>
+          <div class="invalid-feedback">Enter your password.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="loginRole">Sign in as <span class="text-muted-2 fw-normal">(optional)</span></label>
+          <select class="form-select" id="loginRole" name="role">
+            <option value="">Detect my role automatically</option>
+            <option value="STUDENT">Student</option>
+            <option value="INSTRUCTOR">Instructor</option>
+            <option value="ADMIN">Administrator</option>
+            <option value="SYSTEM_ADMIN">System Administrator</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-100 py-2" type="submit" id="loginSubmit">Sign in</button>
+      </form>
+
+      <div class="text-center mt-3" style="font-size:.82rem;">
+        New student? <a href="/register.html" class="fw-semibold">Create an account</a>
+      </div>
+
+      <hr class="my-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="form-label mb-0">Demo accounts</span>
+        <span class="text-muted-2" style="font-size:.68rem;">Click to fill credentials</span>
+      </div>
+      <div class="demo-accounts">
+        <button type="button" class="demo-account" data-username="student01" data-password="Student@123">
+          <strong>Student</strong>student01 / Student@123
+        </button>
+        <button type="button" class="demo-account" data-username="instructor01" data-password="Instructor@123">
+          <strong>Instructor</strong>instructor01 / Instructor@123
+        </button>
+        <button type="button" class="demo-account" data-username="admin01" data-password="Admin@123">
+          <strong>Administrator</strong>admin01 / Admin@123
+        </button>
+        <button type="button" class="demo-account" data-username="sysadmin01" data-password="SysAdmin@123">
+          <strong>System Admin</strong>sysadmin01 / SysAdmin@123
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/auth.js"></script>
+</body>
+</html>

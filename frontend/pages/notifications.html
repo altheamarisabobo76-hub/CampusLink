@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="notifications">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Notifications</h2>
+        <p class="page-description">Grade alerts, announcements, attendance and schedule updates sent to you.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary" id="markAllReadBtn" type="button">Mark all read</button>
+        <button class="btn btn-light border" id="refreshNotificationsBtn" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-item search">
+        <label class="form-label" for="notificationSearch">Search</label>
+        <input class="form-control" id="notificationSearch" placeholder="Title or message">
+      </div>
+      <div class="filter-item" style="max-width:180px;">
+        <label class="form-label" for="notificationReadFilter">Status</label>
+        <select class="form-select" id="notificationReadFilter">
+          <option value="">All notifications</option>
+          <option value="unread">Unread only</option>
+          <option value="read">Read only</option>
+        </select>
+      </div>
+      <div class="filter-item" style="max-width:190px;">
+        <label class="form-label" for="notificationTypeFilter">Type</label>
+        <select class="form-select" id="notificationTypeFilter">
+          <option value="">All types</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" id="notificationApplyBtn" type="button">Apply</button>
+        <button class="btn btn-light border" id="notificationResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3" id="notificationStats"></div>
+    <div id="notificationList"></div>
+  </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/notifications.js"></script>
+</body>
+</html>

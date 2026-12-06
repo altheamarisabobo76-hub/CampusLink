@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="profile">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">My Profile</h2>
+        <p class="page-description">Review your account details, update your information and change your password.</p>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="card-surface mb-3">
+          <div class="card-body-pad text-center" id="profileIdentity"></div>
+        </div>
+        <div class="card-surface">
+          <div class="card-header-flex"><h2>Account record</h2></div>
+          <div class="card-body-pad" id="profileRecord"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card-surface mb-3">
+          <div class="card-header-flex"><h2>Personal information</h2></div>
+          <div class="card-body-pad">
+            <form id="profileForm" novalidate>
+              <div id="profileFormAlert"></div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="profileFullName">Full name *</label>
+                  <input class="form-control" id="profileFullName" name="fullName" required maxlength="120">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Username</label>
+                  <input class="form-control" id="profileUsername" disabled>
+                  <div class="form-text">Usernames are managed by an administrator.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="profileEmail">Email *</label>
+                  <input class="form-control" id="profileEmail" name="email" type="email" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="profilePhone">Phone</label>
+                  <input class="form-control" id="profilePhone" name="phone" maxlength="30">
+                </div>
+
+                <div class="col-12 d-none" id="studentFields">
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label class="form-label" for="profileAddress">Home address</label>
+                      <input class="form-control" id="profileAddress" name="address" maxlength="255">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="profileGuardianName">Guardian name</label>
+                      <input class="form-control" id="profileGuardianName" name="guardianName" maxlength="120">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="profileGuardianPhone">Guardian phone</label>
+                      <input class="form-control" id="profileGuardianPhone" name="guardianPhone" maxlength="30">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 d-none" id="instructorFields">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="profileSpecialization">Specialization</label>
+                      <input class="form-control" id="profileSpecialization" name="specialization" maxlength="150">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="profileOffice">Office</label>
+                      <input class="form-control" id="profileOffice" name="office" maxlength="100">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <button class="btn btn-light border" type="reset" id="profileResetBtn">Reset</button>
+                <button class="btn btn-primary" type="submit" id="profileSaveBtn">Save profile</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-surface">
+          <div class="card-header-flex"><h2>Change password</h2></div>
+          <div class="card-body-pad">
+            <form id="passwordForm" novalidate>
+              <div id="passwordFormAlert"></div>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label" for="currentPassword">Current password *</label>
+                  <input class="form-control" id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="newPassword">New password *</label>
+                  <input class="form-control" id="newPassword" name="newPassword" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="confirmPassword">Confirm new password *</label>
+                  <input class="form-control" id="confirmPassword" name="confirmPassword" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                </div>
+              </div>
+              <div class="form-text mt-2">Use at least 8 characters. You will stay signed in after changing your password.</div>
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <button class="btn btn-primary" type="submit" id="passwordSaveBtn">Change password</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/profile.js"></script>
+</body>
+</html>

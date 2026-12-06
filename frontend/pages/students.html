@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Students · CampusLink</title>
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="students">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main-area">
+  <header class="topbar" id="topbar"></header>
+  <main class="content">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <div>
+        <h2 class="page-title">Students</h2>
+        <p class="page-description">Browse student profiles, program placement and enrollment status.</p>
+      </div>
+      <button class="btn btn-primary" id="addStudentBtn" type="button">
+        <span class="d-inline-flex align-items-center gap-1" id="addStudentLabel">Add student</span>
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-item search">
+        <label class="form-label" for="studentSearch">Search</label>
+        <input class="form-control" id="studentSearch" placeholder="Name, student number, email or username">
+      </div>
+      <div class="filter-item">
+        <label class="form-label" for="studentProgramFilter">Program</label>
+        <select class="form-select" id="studentProgramFilter">
+          <option value="">All programs</option>
+          <option>BS Information Technology</option>
+          <option>BS Computer Science</option>
+          <option>BS Business Administration</option>
+          <option>Bachelor of Secondary Education</option>
+        </select>
+      </div>
+      <div class="filter-item" style="max-width:150px;">
+        <label class="form-label" for="studentYearFilter">Year level</label>
+        <select class="form-select" id="studentYearFilter">
+          <option value="">All years</option>
+          <option value="1">1st year</option>
+          <option value="2">2nd year</option>
+          <option value="3">3rd year</option>
+          <option value="4">4th year</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" id="studentSearchBtn" type="button">Search</button>
+        <button class="btn btn-light border" id="studentResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Program</th>
+              <th>Year / section</th>
+              <th>Contact</th>
+              <th>Enrollment</th>
+              <th>Account</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <span class="text-muted-2" style="font-size:.76rem;" id="studentsCount"></span>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="studentForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="studentModalTitle">Add student</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="studentId">
+          <div id="studentFormAlert"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="studentNumber">Student number *</label>
+              <input class="form-control" id="studentNumber" name="studentNumber" required maxlength="30" placeholder="2026-0001">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentFullName">Full name *</label>
+              <input class="form-control" id="studentFullName" name="fullName" required maxlength="120" placeholder="Juan Dela Cruz">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentUsername">Username *</label>
+              <input class="form-control" id="studentUsername" name="username" required minlength="3" maxlength="50" placeholder="juan.delacruz">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentEmail">Email *</label>
+              <input class="form-control" id="studentEmail" name="email" type="email" required placeholder="juan@campuslink.edu">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentPassword">Password <span id="studentPasswordHint" class="text-muted-2 fw-normal">*</span></label>
+              <input class="form-control" id="studentPassword" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+              <div class="form-text" id="studentPasswordHelp">Required when creating the account.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentPhone">Mobile number</label>
+              <input class="form-control" id="studentPhone" name="phone" maxlength="30" placeholder="0917-000-0000">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentProgram">Program *</label>
+              <select class="form-select" id="studentProgram" name="program" required>
+                <option value="">Select program</option>
+                <option>BS Information Technology</option>
+                <option>BS Computer Science</option>
+                <option>BS Business Administration</option>
+                <option>Bachelor of Secondary Education</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="studentYearLevel">Year level *</label>
+              <select class="form-select" id="studentYearLevel" name="yearLevel" required>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="studentSection">Section</label>
+              <input class="form-control" id="studentSection" name="section" maxlength="30" placeholder="BSIT-3A">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentBirthDate">Date of birth</label>
+              <input class="form-control" id="studentBirthDate" name="dateOfBirth" type="date">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentGender">Gender</label>
+              <select class="form-select" id="studentGender" name="gender">
+                <option value="">Not specified</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="studentAddress">Address</label>
+              <input class="form-control" id="studentAddress" name="address" maxlength="255" placeholder="Street, city">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentGuardianName">Guardian name</label>
+              <input class="form-control" id="studentGuardianName" name="guardianName" maxlength="120">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentGuardianPhone">Guardian phone</label>
+              <input class="form-control" id="studentGuardianPhone" name="guardianPhone" maxlength="30">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentEnrollmentStatus">Enrollment status</label>
+              <select class="form-select" id="studentEnrollmentStatus" name="enrollmentStatus">
+                <option value="ENROLLED">Enrolled</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="GRADUATED">Graduated</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="studentAccountStatus">Account status</label>
+              <select class="form-select" id="studentAccountStatus" name="status">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="LOCKED">Locked</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="studentSaveBtn">Save student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="studentViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Student profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="studentViewBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/pages/shared.js"></script>
+<script src="/js/pages/students.js"></script>
+</body>
+</html>
