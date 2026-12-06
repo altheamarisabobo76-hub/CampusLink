@@ -1,0 +1,6 @@
+.git
+.github
+backend/target
+**/*.log
+**/.env
+CampusLink*.zip

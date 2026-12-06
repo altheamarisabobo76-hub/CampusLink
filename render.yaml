@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: campuslink
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/public/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: CAMPUSLINK_DB_URL
+        sync: false
+      - key: CAMPUSLINK_DB_USERNAME
+        sync: false
+      - key: CAMPUSLINK_DB_PASSWORD
+        sync: false
+      - key: CAMPUSLINK_JWT_SECRET
+        generateValue: true
+      - key: CAMPUSLINK_RABBIT_ENABLED
+        value: "false"
+      - key: CAMPUSLINK_DDL_AUTO
+        value: "update"
+      - key: CAMPUSLINK_DEMO_SEED
+        value: "true"
+      - key: CAMPUSLINK_SEED_ENABLED
+        value: "true"
+      - key: CAMPUSLINK_DB_POOL_SIZE
+        value: "5"
+      - key: CAMPUSLINK_EXPOSE_RESET_TOKEN
+        value: "false"

@@ -25,9 +25,10 @@ The application is a single deployable Spring Boot service that exposes a JWT-se
 13. [Security implementation](#security-implementation)
 14. [Reports and exports](#reports-and-exports)
 15. [Running the tests](#running-the-tests)
-16. [Troubleshooting](#troubleshooting)
-17. [Resetting the demo data](#resetting-the-demo-data)
-18. [Production notes](#production-notes)
+16. [Deploy to Render (free)](#deploy-to-render-free)
+17. [Troubleshooting](#troubleshooting)
+18. [Resetting the demo data](#resetting-the-demo-data)
+19. [Production notes](#production-notes)
 
 ---
 
@@ -119,7 +120,8 @@ CampusLink/
 │       │   │   ├── security/        # JWT filter, user details, current-user service
 │       │   │   └── service/         # Business logic
 │       │   └── resources/
-│       │       └── application.properties
+│       │       ├── application.properties
+│       │       └── demo-data.sql     # Demo accounts/data loaded into an empty hosted DB
 │       └── test/java/com/campuslink/
 │           ├── entity/GradeTest.java
 │           └── security/DemoPasswordEncodingTest.java
@@ -139,7 +141,10 @@ CampusLink/
 │   │   ├── auth.js                  # Login/register/reset flows
 │   │   └── pages/                   # One script per page
 │   └── pages/                       # Authenticated HTML pages
+├── .dockerignore
 ├── .gitignore
+├── Dockerfile                       # Production image (Render/Docker)
+├── render.yaml                      # Render Blueprint (free web service)
 └── README.md
 ```
 
@@ -313,9 +318,10 @@ All runtime configuration is read from environment variables with safe defaults.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CAMPUSLINK_PORT` | `8080` | HTTP port |
+| `CAMPUSLINK_PORT` | `8080` | HTTP port (`PORT`, set automatically by Render, takes priority) |
 | `CAMPUSLINK_FRONTEND_DIR` | `../frontend` | Absolute or relative path to the frontend folder |
 | `CAMPUSLINK_SEED_ENABLED` | `true` | Seed roles and default settings on startup |
+| `CAMPUSLINK_DEMO_SEED` | `false` | Load demo accounts/academic data when the database is empty (hosted first boot) |
 | `CAMPUSLINK_EXPOSE_RESET_TOKEN` | `true` | Return password-reset tokens in the API response (development only) |
 
 ### Database
@@ -775,6 +781,108 @@ Build without tests:
 
 ---
 
+## Deploy to Render (free)
+
+The application is a long-running Spring Boot process with a MySQL database, so **Vercel cannot host it** (Vercel runs static/serverless JavaScript, not a Java server or MySQL). Render is a good fit, and this repository already contains everything Render needs:
+
+- `Dockerfile` — builds the Spring Boot JAR and bundles the frontend
+- `render.yaml` — Render Blueprint defining the free web service, health check, and environment variables
+- `CAMPUSLINK_DEMO_SEED=true` — loads the demo accounts into an empty hosted database on first boot
+
+The recommended free stack is:
+
+| Component | Service | Free plan |
+|---|---|---|
+| Application + frontend | Render Web Service (Docker) | Free (sleeps after 15 minutes idle) |
+| Database | TiDB Cloud Starter (MySQL-compatible) | 5 GiB, no credit card |
+
+### Step 1 — Create the free MySQL-compatible database (TiDB Cloud)
+
+1. Sign up at <https://tidbcloud.com> (GitHub or Google login works).
+2. Create a **Starter** cluster in the **Singapore** region (closest to the Philippines).
+3. Wait until the cluster status is **Active**, then click **Connect** → **Connection Type: Public**.
+4. Note the connection details:
+   - Host: something like `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`
+   - Port: `4000`
+   - Username: something like `2xAbC123.root`
+   - Password: click **Generate Password** (or **Reset Password**) and copy it
+5. Open the cluster's **SQL Editor** and run:
+
+   ```sql
+   CREATE DATABASE IF NOT EXISTS campuslink_db;
+   ```
+
+6. Keep the public endpoint enabled. Starter allows all IPs by default; if you restricted it, allow `0.0.0.0/0` so Render can connect.
+
+### Step 2 — Deploy from GitHub with the Render Blueprint
+
+1. Sign in at <https://render.com> with GitHub.
+2. Open the Blueprint link for this repository:
+
+   **<https://render.com/deploy?repo=https://github.com/altheamarisabobo76-hub/CampusLink>**
+
+3. Choose a name (for example `campuslink`), keep the **Free** instance type, and click **Apply**.
+4. Render asks for the three database variables. Paste:
+
+   | Variable | Value |
+   |---|---|
+   | `CAMPUSLINK_DB_URL` | `jdbc:mysql://<host>:4000/campuslink_db?sslMode=REQUIRED&characterEncoding=UTF-8&connectionTimeZone=UTC&allowPublicKeyRetrieval=true` |
+   | `CAMPUSLINK_DB_USERNAME` | the TiDB username, e.g. `2xAbC123.root` |
+   | `CAMPUSLINK_DB_PASSWORD` | the TiDB password |
+
+   `CAMPUSLINK_JWT_SECRET` is generated automatically by Render; the other values come from `render.yaml`.
+5. Click **Create Web Service**. Render builds the Docker image (a few minutes) and starts the app.
+6. Watch **Logs → Deploy** until you see `Started CampusLinkApplication`, and confirm the health check passes.
+
+On the first boot the database is empty, so the application:
+
+1. creates the tables (`CAMPUSLINK_DDL_AUTO=update`),
+2. seeds the four roles and default settings,
+3. loads the demo accounts and academic data from `demo-data.sql` because `CAMPUSLINK_DEMO_SEED=true`.
+
+Later restarts skip the demo seed because users already exist, so your data is preserved.
+
+### Step 3 — Open and test the live site
+
+1. Open the service URL shown at the top of the Render dashboard, e.g. `https://campuslink-xxxx.onrender.com`.
+2. Sign in with `sysadmin01` / `SysAdmin@123` (or any account from [Test accounts](#test-accounts)).
+3. Check **Reports**, **Integration**, and the role dashboards.
+
+> **Free-tier behavior:** the service sleeps after 15 minutes without traffic. The first request after that takes about a minute to wake it. This is normal for Render's free plan. Upgrade the plan later to keep it always on.
+
+### Updating the deployment
+
+Because `render.yaml` sets `autoDeployTrigger: commit`, every push to `main` triggers a new build and deploy:
+
+```powershell
+git add -A
+git commit -m "Describe your change"
+git push
+```
+
+### Deployment troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| Build fails at `mvn package` | Open **Logs → Build** and read the Maven error; the project builds locally with `.\\mvnw.cmd -DskipTests package` |
+| `Communications link failure` | Wrong host/port, or the cluster is paused. Use port `4000` and the public endpoint. |
+| `Access denied` | Wrong TiDB username (it includes the cluster prefix) or password |
+| `SSL/TLS` error | Keep `sslMode=REQUIRED` in the JDBC URL |
+| Health check never turns green | Open **Logs → Deploy**; the app prints the database error at startup |
+| Demo logins fail | The database already contained users when `CAMPUSLINK_DEMO_SEED` ran; drop `campuslink_db`, recreate it, and restart the service |
+| Hibernate cannot create the TiDB schema | Import `database/campuslink_db.sql` in the TiDB SQL Editor, then set `CAMPUSLINK_DDL_AUTO=validate` and `CAMPUSLINK_DEMO_SEED=false` |
+| Out of memory on free plan | Keep `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0` and `CAMPUSLINK_DB_POOL_SIZE=5` (already set) |
+
+### Important security notes for a public URL
+
+This deployment is a **public demo** with well-known passwords. Before treating it as a real system:
+
+- Change every demo password, or delete the demo accounts.
+- Set `CAMPUSLINK_DEMO_SEED=false` after the first boot (or remove the variable) so a wiped database does not re-create demo logins.
+- Keep `CAMPUSLINK_JWT_SECRET` secret (Render generates it).
+- Consider Render's paid plan and a dedicated TiDB instance for production.
+- RabbitMQ is disabled on Render (`CAMPUSLINK_RABBIT_ENABLED=false`); notifications still work through the local fallback. To use a broker, provision RabbitMQ (for example CloudAMQP) and set `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, and `CAMPUSLINK_RABBIT_ENABLED=true`.
+
 ## Troubleshooting
 
 ### The app cannot connect to MySQL
@@ -907,6 +1015,7 @@ The delivered build was exercised against MySQL 8 with RabbitMQ disabled:
 - RabbitMQ-off fallback: event recorded as `FALLBACK_PROCESSED` and notifications created.
 - Access control: students blocked from reports, instructors blocked from user management, administrators blocked from settings writes.
 - Schema validation with `ddl-auto=validate`.
+- Fresh-database bootstrap used by hosted deployments: empty MySQL database, `ddl-auto=update`, automatic creation of 17 tables, demo seeding (15 users), and successful login for all four roles.
 - Unit tests for grade computation and demo password hashes.
 
 ---
