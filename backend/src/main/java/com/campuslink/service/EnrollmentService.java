@@ -48,7 +48,10 @@ public class EnrollmentService {
     @Transactional(readOnly = true)
     public List<EnrollmentDtos.EnrollmentResponse> list(String q, Long scheduleId, Long studentId, String status) {
         Enrollment.Status statusValue = parseStatus(status);
-        return enrollmentRepository.search(blankToNull(q), scheduleId, studentId, statusValue)
+        Long instructorId = currentUserService.isInstructor()
+                ? currentUserService.requireCurrentInstructor().getId()
+                : null;
+        return enrollmentRepository.search(blankToNull(q), scheduleId, studentId, statusValue, instructorId)
                 .stream().map(EnrollmentDtos.EnrollmentResponse::from).toList();
     }
 

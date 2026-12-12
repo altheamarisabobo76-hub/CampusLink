@@ -9,15 +9,19 @@
   const modalEl = document.getElementById("enrollmentModal");
   const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
   const isStudent = Page.isStudent();
+  const isInstructor = Page.isInstructor();
   let rows = [];
   let currentId = null;
 
   if (!canManage) {
     document.getElementById("addEnrollmentBtn").classList.add("d-none");
   }
-  if (!canManage) document.getElementById("enrollmentFilterBar").classList.add("d-none");
+  if (isStudent) document.getElementById("enrollmentFilterBar").classList.add("d-none");
   if (isStudent) {
     document.getElementById("enrollmentDescription").textContent = "The class sections you are currently enrolled in.";
+  }
+  if (isInstructor) {
+    document.getElementById("enrollmentDescription").textContent = "Students enrolled in the class sections you teach.";
   }
 
   function actions(row) {
@@ -44,14 +48,14 @@
         "<td>" + actions(row) + "</td></tr>";
     }).join("") : Page.emptyRow(8, "No enrollments found", isStudent
       ? "You are not enrolled in any class section yet."
-      : "Adjust the filters or add a new enrollment.");
+      : "Adjust the filters to see more results.");
     countEl.textContent = rows.length + (rows.length === 1 ? " enrollment" : " enrollments");
   }
 
   async function load() {
     tbody.innerHTML = Page.loadingRow(8);
     try {
-      if (canManage) {
+      if (!isStudent) {
         const params = {
           q: document.getElementById("enrollmentSearch").value.trim(),
           status: document.getElementById("enrollmentStatusFilter").value

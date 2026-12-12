@@ -35,7 +35,7 @@
       { page: "subjects", href: "/pages/subjects.html", label: "Subjects", icon: "subjects", roles: ["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
       { page: "classrooms", href: "/pages/classrooms.html", label: "Classrooms", icon: "classrooms", roles: ["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
       { page: "schedules", href: "/pages/schedules.html", label: "Schedules", icon: "schedules", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Schedule", INSTRUCTOR: "My Schedule" } },
-      { page: "enrollments", href: "/pages/enrollments.html", label: "Enrollments", icon: "enrollments", roles: ["STUDENT", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Enrollments" } }
+      { page: "enrollments", href: "/pages/enrollments.html", label: "Enrollments", icon: "enrollments", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Enrollments" } }
     ]},
     { section: "Records", items: [
       { page: "attendance", href: "/pages/attendance.html", label: "Attendance", icon: "attendance", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Attendance" } },

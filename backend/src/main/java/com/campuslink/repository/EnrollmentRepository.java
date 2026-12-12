@@ -43,12 +43,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
               and (:scheduleId is null or s.id = :scheduleId)
               and (:studentId is null or st.id = :studentId)
               and (:status is null or e.status = :status)
+              and (:instructorId is null or i.id = :instructorId)
             order by s.dayOfWeek, s.startTime, u.fullName
             """)
     List<Enrollment> search(@Param("q") String q,
                             @Param("scheduleId") Long scheduleId,
                             @Param("studentId") Long studentId,
-                            @Param("status") Enrollment.Status status);
+                            @Param("status") Enrollment.Status status,
+                            @Param("instructorId") Long instructorId);
 
     Optional<Enrollment> findByStudentIdAndScheduleId(Long studentId, Long scheduleId);
 
