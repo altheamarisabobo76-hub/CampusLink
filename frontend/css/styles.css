@@ -377,6 +377,36 @@ a { text-decoration: none; }
 .modal-body { padding: 1.25rem; }
 .modal-footer { border-top: 1px solid var(--cl-border); padding: 0.85rem 1.25rem; }
 
+/* Long edit forms: keep the title and action buttons on screen and let the
+   modal body scroll, even when the form wraps the header/body/footer. */
+.modal .modal-dialog { max-height: calc(100vh - var(--bs-modal-margin) * 2); }
+.modal .modal-content {
+  max-height: calc(100vh - var(--bs-modal-margin) * 2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal .modal-content > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.modal .modal-header,
+.modal .modal-footer { flex: 0 0 auto; }
+.modal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@supports (height: 100dvh) {
+  .modal .modal-dialog,
+  .modal .modal-content { max-height: calc(100dvh - var(--bs-modal-margin) * 2); }
+}
+
 .nav-tabs .nav-link { font-size: 0.82rem; font-weight: 600; color: #64748b; border: 0; border-bottom: 2px solid transparent; padding: 0.6rem 0.9rem; }
 .nav-tabs .nav-link.active { color: var(--cl-blue); border-bottom-color: var(--cl-blue); background: transparent; }
 .nav-tabs { border-bottom: 1px solid var(--cl-border); }
