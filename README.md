@@ -88,7 +88,7 @@ The application is a single deployable Spring Boot service that exposes a JWT-se
 | Layer | Technology |
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript (ES2020), Bootstrap 5.3.3, Chart.js 4.4.7, Fetch API |
-| Backend | Java 21, Spring Boot 3.5.6, Spring Web, Spring Data JPA, Spring Security, Bean Validation |
+| Backend | Java 25, Spring Boot 3.5.6, Spring Web, Spring Data JPA, Spring Security, Bean Validation |
 | Authentication | JWT (jjwt 0.12.6), BCrypt |
 | Database | MySQL 8.x, Hibernate/JPA |
 | Messaging | RabbitMQ (topic exchange, queue, dead-letter queue), Spring AMQP |
@@ -157,9 +157,9 @@ CampusLink/
 
 Install these before starting:
 
-1. **Java Development Kit 21 or newer**
+1. **Java Development Kit 25 or newer**
    - Verify: `java -version`
-   - Download: <https://adoptium.net/> (Temurin 21 is recommended)
+   - Download: <https://adoptium.net/> (Temurin 25 is recommended)
 
 2. **MySQL 8.x** (Community Server is fine)
    - Verify: `mysql --version`

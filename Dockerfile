@@ -3,7 +3,7 @@
 # Builds the Spring Boot backend and ships the static frontend with it.
 # ---------------------------------------------------------------------------
 
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.9-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
 COPY backend backend
@@ -12,7 +12,7 @@ RUN mvn -f backend/pom.xml -q -B -DskipTests package
 # ---------------------------------------------------------------------------
 # Runtime image
 # ---------------------------------------------------------------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 RUN groupadd --system campuslink && useradd --system --gid campuslink campuslink
 
