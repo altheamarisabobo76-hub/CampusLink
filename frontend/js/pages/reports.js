@@ -327,11 +327,14 @@
       const rows = report.rows || [];
       const passed = rows.filter(function (r) { return r.remarks === "PASSED"; }).length;
       const failed = rows.filter(function (r) { return r.remarks === "FAILED"; }).length;
+      const incomplete = rows.filter(function (r) { return r.remarks === "INCOMPLETE"; }).length;
+      const dropped = rows.filter(function (r) { return r.remarks === "DROPPED"; }).length;
       document.getElementById("reportGradeStats").innerHTML =
         statCard("Grade records", rows.length, "Within the current filters", "grades") +
         statCard("Overall average", UI.number(report.overallAverage, 2), "1.00 is highest", "reports", "accent-teal") +
         statCard("Passed", passed, failed + " failed", "check", "accent-amber") +
-        statCard("Failed", failed, failed ? "Requires intervention" : "No failing grades", "activity", failed ? "accent-rose" : "accent-violet");
+        statCard("INC / Dropped", incomplete + dropped, incomplete + " INC · " + dropped + " DRP", "activity",
+          (incomplete + dropped) ? "accent-rose" : "accent-violet");
 
       body.innerHTML = rows.length ? rows.map(function (r) {
         return "<tr><td><div class=\"fw-semibold\">" + UI.escapeHtml(r.studentName) + "</div>" +
@@ -342,7 +345,7 @@
           '<div class="text-muted-2" style="font-size:.7rem;">' + UI.escapeHtml(r.semester) + " · " + UI.escapeHtml(r.academicYear) + "</div></td>" +
           '<td class="text-center">' + UI.number(r.midtermGrade, 2) + "</td>" +
           '<td class="text-center">' + UI.number(r.finalGrade, 2) + "</td>" +
-          '<td class="text-center fw-bold">' + UI.number(r.finalRating, 2) + "</td>" +
+          '<td class="text-center fw-bold">' + UI.escapeHtml(r.gradeLabel || UI.number(r.finalRating, 2)) + "</td>" +
           "<td>" + UI.badge(r.remarks) + "</td></tr>";
       }).join("") : Page.emptyRow(8, "No grade records", "Adjust the semester, academic year or subject filters.");
 
@@ -422,7 +425,7 @@
         const gradeRows = (r.records || []).slice(0, 8).map(function (g) {
           return "<tr><td>" + UI.escapeHtml(g.subjectCode) + " — " + UI.escapeHtml(g.subjectName) + "</td>" +
             "<td>" + UI.escapeHtml(g.semester) + "</td>" +
-            '<td class="text-center fw-semibold">' + UI.number(g.finalRating, 2) + "</td>" +
+            '<td class="text-center fw-semibold">' + UI.escapeHtml(g.gradeLabel || UI.number(g.finalRating, 2)) + "</td>" +
             "<td>" + UI.badge(g.remarks) + "</td></tr>";
         }).join("");
         return '<div class="card-surface p-3 mb-3">' +

@@ -42,8 +42,11 @@ The application is a single deployable Spring Boot service that exposes a JWT-se
 - Classroom registry with room type and capacity.
 - Class schedules with subject, instructor, classroom, day, time, section, semester, and academic year.
 - Enrollment management with duplicate, capacity, and schedule-conflict checks.
+- Multi-subject enrollment wizard for administrators: search an existing student or register a new one, assign several subjects and class sections for one term, review totals and conflicts, then confirm atomically. Students immediately see the new classes on their dashboard and timetable and receive a notification.
 - Attendance recording (individual and bulk) with present, absent, late, and excused statuses.
 - Grade recording with automatic weighted final rating and pass/fail remarks.
+- Special grades: instructors can mark a subject **INC** (incomplete) or **DRP** (dropped). These carry no numeric rating, notify the student, and a DRP grade also moves the matching enrollment to `DROPPED`.
+- Profile photos for students, instructors, administrators, and system administrators, uploaded from **My Profile** and shown in the sidebar, top bar, and profile card.
 
 ### Communication
 
@@ -225,10 +228,12 @@ SELECT COUNT(*) FROM schedules;  -- 10
 The defaults in `backend/src/main/resources/application.properties` are:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/campuslink_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&characterEncoding=UTF-8
+spring.datasource.url=jdbc:mysql://localhost:3307/campuslink_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&characterEncoding=UTF-8
 spring.datasource.username=root
 spring.datasource.password=
 ```
+
+The default port is `3307` because that is the local MySQL instance used by this project. If your MySQL listens on the standard `3306`, change the port in the URL (or set `CAMPUSLINK_DB_URL`).
 
 If your MySQL `root` account has no password, you can run immediately. Otherwise, either:
 
@@ -354,10 +359,13 @@ $env:CAMPUSLINK_DDL_AUTO = "validate"
 | Variable | Default | Meaning |
 |---|---|---|
 | `CAMPUSLINK_RABBIT_ENABLED` | `true` | Enable broker publishing/consuming |
-| `RABBITMQ_HOST` | `localhost` | Broker host |
-| `RABBITMQ_PORT` | `5672` | Broker AMQP port |
-| `RABBITMQ_USERNAME` | `guest` | Broker username |
-| `RABBITMQ_PASSWORD` | `guest` | Broker password |
+| `CAMPUSLINK_RABBIT_URL` | _(empty)_ | Full AMQP URL for a hosted broker, e.g. `amqps://user:password@host/vhost` |
+| `RABBITMQ_HOST` | `localhost` | Broker host (used when no URL is set) |
+| `RABBITMQ_PORT` | `5672` | Broker AMQP port (used when no URL is set) |
+| `RABBITMQ_USERNAME` | `guest` | Broker username (used when no URL is set) |
+| `RABBITMQ_PASSWORD` | `guest` | Broker password (used when no URL is set) |
+| `RABBITMQ_VHOST` | `/` | Virtual host (used when no URL is set) |
+| `RABBITMQ_SSL_ENABLED` | `false` | TLS for host/port mode; `amqps://` enables TLS automatically in URL mode |
 
 ### Example `.env`-style PowerShell session
 
@@ -432,20 +440,20 @@ Then post an announcement or record a grade. The app still creates notifications
 - **Schedules:** only the student's own class schedule.
 - **Enrollments:** own enrollment history.
 - **Attendance:** own attendance records and summary.
-- **Grades:** own grades, final rating, and remarks.
+- **Grades:** own grades, final rating, and remarks, including INC and DRP.
 - **Announcements:** announcements visible to students.
 - **Notifications:** event-driven notifications, mark read / read all.
-- **Profile:** view and update contact details; change password.
+- **Profile:** upload or change a profile photo, update contact details, and change password.
 
 ### Instructor
 
 - Dashboard with assigned classes, student counts, and pending grade work.
 - **Schedules:** only classes assigned to the instructor.
 - **Attendance:** record individual or bulk attendance for assigned schedules.
-- **Grades:** create and update grades only for assigned schedules and enrolled students.
+- **Grades:** create and update grades only for assigned schedules and enrolled students, including INC and DRP with automatic student notifications.
 - **Students:** view students in the instructor's classes.
 - **Announcements:** create announcements for classes or the wider audience.
-- **Profile:** update contact details; change password.
+- **Profile:** upload or change a profile photo, update contact details, and change password.
 
 ### Administrator (`ADMIN`)
 
@@ -513,7 +521,7 @@ Error responses use a consistent JSON shape:
 | `POST` | `/auth/forgot-password` | Create a password-reset token |
 | `POST` | `/auth/reset-password` | Reset a password with a token |
 | `GET` | `/auth/me` | Current user profile |
-| `PUT` | `/auth/profile` | Update own name, email, phone |
+| `PUT` | `/auth/profile` | Update own name, email, phone, and profile photo |
 | `POST` | `/auth/change-password` | Change own password |
 | `POST` | `/auth/logout` | Revoke the current JWT |
 | `GET` | `/public/settings` | Non-sensitive public settings |
@@ -568,8 +576,19 @@ Error responses use a consistent JSON shape:
 | `GET` | `/schedules/{id}/students` | Enrolled students for a schedule |
 | `GET/PUT/DELETE` | `/schedules/{id}` | Schedule detail/update/delete |
 | `GET/POST` | `/enrollments` | List/search or create enrollments |
+| `POST` | `/enrollments/bulk` | Atomically enroll one student in several class schedules (administrators) |
 | `GET` | `/enrollments/my` | Current student's enrollments |
 | `PUT/DELETE` | `/enrollments/{id}` | Update or remove an enrollment |
+
+#### Enrollment wizard
+
+Administrators and system administrators open **Enroll student** from the Enrollments page or **Add student** on the admin dashboard (`/pages/enrollments.html?enroll=1`). The flow is:
+
+1. **Student** – search by student ID, name, email, or username, or register a new student account without leaving the wizard.
+2. **Subjects & schedules** – choose the academic year and semester, then select one class section per subject. Cards show the subject code and name, units, instructor, day, time, room, section, term, and enrolled/capacity counts.
+3. **Review** – confirm student details, subjects, instructors, schedules, classrooms, total units, and term before saving.
+
+`POST /enrollments/bulk` saves every selected schedule in one transaction. It rejects the batch with a clear message when the student is already enrolled in a subject for that term, a schedule duplicates an existing enrollment, two selected sections overlap, sections belong to different terms, the class is full, or the instructor/classroom is double-booked. Rejected attempts create an `enrollment.conflict` notification and activity log entry. Successful batches notify the student and publish `enrollment.bulk-created`. Editing an enrollment publishes `enrollment.updated`; deleting one publishes `enrollment.removed`.
 
 ### Attendance and grades
 
@@ -613,6 +632,21 @@ Grade body:
   "finalGrade": 2.33
 }
 ```
+
+For an INC or DRP grade, omit the numeric fields and send the special status instead:
+
+```json
+{
+  "scheduleId": 1,
+  "studentId": 7,
+  "term": "Final",
+  "academicYear": "2026-2027",
+  "semester": "First Semester",
+  "remarks": "INCOMPLETE"
+}
+```
+
+Use `"remarks": "DROPPED"` for DRP. Both produce `gradeLabel` values of `INC` / `DRP` and null numeric fields; a DRP grade also sets the student's enrollment in that class to `DROPPED`, and changing or deleting the grade restores `ENROLLED`.
 
 The final rating is `midterm × 0.40 + final × 0.60`, rounded half-up to two decimals. A rating of `3.00` or better is `PASSED`; otherwise `FAILED`; missing components yield `INCOMPLETE`.
 
@@ -698,6 +732,9 @@ Events are published through `EventPublisher` and recorded in `event_logs`.
 | `attendance.updated` | Attendance changed | Student |
 | `schedule.updated` | Schedule changed | Affected students and instructor |
 | `enrollment.created` | Student enrolled | Student |
+| `enrollment.bulk-created` | Several subjects assigned at once | Student |
+| `enrollment.updated` | Enrollment or class schedule reassigned | Student |
+| `enrollment.removed` | Enrollment removed | Student |
 | `user.login` | Successful login | Audit only |
 
 ---
@@ -881,7 +918,7 @@ This deployment is a **public demo** with well-known passwords. Before treating 
 - Set `CAMPUSLINK_DEMO_SEED=false` after the first boot (or remove the variable) so a wiped database does not re-create demo logins.
 - Keep `CAMPUSLINK_JWT_SECRET` secret (Render generates it).
 - Consider Render's paid plan and a dedicated TiDB instance for production.
-- RabbitMQ is disabled on Render (`CAMPUSLINK_RABBIT_ENABLED=false`); notifications still work through the local fallback. To use a broker, provision RabbitMQ (for example CloudAMQP) and set `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, and `CAMPUSLINK_RABBIT_ENABLED=true`.
+- RabbitMQ is enabled on Render by default; set `CAMPUSLINK_RABBIT_URL` to a hosted broker URL such as `amqps://user:password@host/vhost` (CloudAMQP and similar). Until a broker is configured, events are processed by the local fallback and remain visible in **Integration**. You can also map `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`, and `RABBITMQ_SSL_ENABLED` instead of a URL.
 
 ## Troubleshooting
 

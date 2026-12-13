@@ -47,7 +47,7 @@
         return "<tr><td><div class=\"fw-semibold\">" + UI.escapeHtml(g.subjectCode) + "</div>" +
           '<div class="text-muted-2" style="font-size:.72rem;">' + UI.escapeHtml(g.subjectName) + "</div></td>" +
           "<td>" + UI.escapeHtml(g.section || "—") + "</td>" +
-          '<td class="fw-semibold">' + UI.escapeHtml(g.finalRating || "—") + "</td>" +
+          '<td class="fw-semibold">' + UI.escapeHtml(g.gradeLabel || g.finalRating || "—") + "</td>" +
           "<td>" + UI.badge(g.remarks) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
@@ -150,6 +150,35 @@
     return part + ", " + String(user.fullName || user.username).split(" ")[0] + "!";
   }
 
+  function enrolledSubjectsTable(items) {
+    if (!items || !items.length) {
+      return '<div class="empty-state py-4">' + UI.icon("enrollments") +
+        "<h4>No enrolled subjects</h4><p>Subjects assigned by the registrar will appear here.</p></div>";
+    }
+    const seen = {};
+    const unique = items.filter(function (s) {
+      const key = s.subjectId || s.subjectCode;
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+    return '<div class="table-responsive"><table class="table align-middle mb-0">' +
+      "<thead><tr><th>Subject</th><th>Instructor</th><th>Day &amp; time</th><th>Room</th><th>Section</th><th>Term</th><th>Status</th></tr></thead><tbody>" +
+      unique.map(function (s) {
+        return "<tr><td><div class=\"fw-semibold\">" + UI.escapeHtml(s.subjectCode) + "</div>" +
+          '<div class="text-muted-2" style="font-size:.72rem;">' + UI.escapeHtml(s.subjectName) + " · " +
+          UI.escapeHtml(s.units || 0) + " units</div></td>" +
+          "<td>" + UI.escapeHtml(s.instructorName || "—") + "</td>" +
+          "<td>" + UI.escapeHtml(UI.prettyEnum(s.dayOfWeek)) + " " + UI.escapeHtml(s.startTime) +
+          "–" + UI.escapeHtml(s.endTime) + "</td>" +
+          "<td>" + UI.escapeHtml(s.roomName || s.roomCode || "—") + "</td>" +
+          "<td>" + UI.escapeHtml(s.section || "—") + "</td>" +
+          "<td>" + UI.escapeHtml(s.semester || "—") + '<div class="text-muted-2" style="font-size:.72rem;">' +
+          UI.escapeHtml(s.academicYear || "") + "</div></td>" +
+          "<td>" + UI.badge("ENROLLED") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
   function renderStudent(user, data) {
     const chartData = [data.presentCount, data.absentCount, data.lateCount, data.excusedCount];
     root.innerHTML =
@@ -167,6 +196,9 @@
       '<div class="col-lg-7">' + card("Attendance breakdown",
         '<div class="chart-box"><canvas id="attendanceChart"></canvas></div>') + "</div>" +
       '<div class="col-lg-5">' + card("Today's schedule", scheduleList(data.todaySchedule, "No classes today. Enjoy your break.")) + "</div>" +
+      "</div>" +
+      '<div class="row g-3 mb-3">' +
+      '<div class="col-12">' + card("Enrolled subjects", enrolledSubjectsTable(data.weeklySchedule)) + "</div>" +
       "</div>" +
       '<div class="row g-3 mb-3">' +
       '<div class="col-lg-7">' + card("Recent grades", gradeList(data.recentGrades)) + "</div>" +
@@ -190,9 +222,13 @@
       const dayItems = items.filter(function (s) { return s.dayOfWeek === day; });
       return '<div class="week-col"><h6>' + UI.escapeHtml(UI.prettyEnum(day).slice(0, 3)) + "</h6>" +
         (dayItems.length ? dayItems.map(function (s) {
-          return '<div class="week-item"><div class="wa-subject">' + UI.escapeHtml(s.subjectCode) + "</div>" +
+          return '<div class="week-item" title="' + UI.escapeHtml((s.subjectName || "") + " · " +
+            (s.instructorName || "") + " · " + (s.semester || "") + " " + (s.academicYear || "")) + '">' +
+            '<div class="wa-subject">' + UI.escapeHtml(s.subjectCode) + "</div>" +
+            '<div class="wa-meta text-truncate">' + UI.escapeHtml(s.subjectName || "") + "</div>" +
             '<div class="wa-meta">' + UI.escapeHtml(s.startTime) + "–" + UI.escapeHtml(s.endTime) + "</div>" +
-            '<div class="wa-meta">' + UI.escapeHtml(s.section) + " · " + UI.escapeHtml(s.roomCode || "") + "</div></div>";
+            '<div class="wa-meta">' + UI.escapeHtml(s.section) + " · " + UI.escapeHtml(s.roomCode || "") + "</div>" +
+            '<div class="wa-meta text-truncate">' + UI.escapeHtml(s.instructorName || "") + "</div></div>";
         }).join("") : '<div class="text-muted-2 text-center" style="font-size:.7rem;padding-top:1rem;">—</div>') +
         "</div>";
     }).join("") + "</div></div>";
@@ -238,8 +274,10 @@
       '<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">' +
       '<div><h2 class="page-title mb-1">' + UI.escapeHtml(greeting(user)) + "</h2>" +
       '<p class="page-description mb-0">Institution-wide overview of academic operations.</p></div>' +
-      '<div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="/pages/reports.html">Open reports</a>' +
-      '<a class="btn btn-primary btn-sm" href="/pages/announcements.html">Post announcement</a></div></div>' +
+      '<div class="d-flex flex-wrap gap-2">' +
+      '<a class="btn btn-primary btn-sm" href="/pages/enrollments.html?enroll=1">Add student</a>' +
+      '<a class="btn btn-outline-primary btn-sm" href="/pages/reports.html">Open reports</a>' +
+      '<a class="btn btn-outline-primary btn-sm" href="/pages/announcements.html">Post announcement</a></div></div>' +
       '<div class="row g-3 mb-3">' +
       statCard("Students", data.totalStudents, "Registered learners", "students") +
       statCard("Instructors", data.totalInstructors, "Active faculty", "instructors", "accent-teal") +

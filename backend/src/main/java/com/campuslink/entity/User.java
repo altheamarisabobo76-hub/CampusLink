@@ -44,6 +44,9 @@ public class User extends BaseEntity {
     @Column(name = "phone", length = 30)
     private String phone;
 
+    @Column(name = "profile_photo", columnDefinition = "MEDIUMTEXT")
+    private String profilePhoto;
+
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts = 0;
 
@@ -110,6 +113,14 @@ public class User extends BaseEntity {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getProfilePhoto() {
+        return profilePhoto;
+    }
+
+    public void setProfilePhoto(String profilePhoto) {
+        this.profilePhoto = profilePhoto;
     }
 
     public int getFailedLoginAttempts() {

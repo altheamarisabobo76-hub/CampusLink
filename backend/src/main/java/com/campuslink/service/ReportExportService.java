@@ -100,7 +100,7 @@ public class ReportExportService {
                     safe(row.term()),
                     safe(row.academicYear()),
                     safe(row.semester()),
-                    decimal(row.finalRating()),
+                    safe(row.gradeLabel()),
                     safe(row.remarks())
             ));
         }
@@ -123,7 +123,7 @@ public class ReportExportService {
                     safe(row.subjectCode()),
                     safe(row.section()),
                     safe(row.term()),
-                    decimal(row.finalRating()),
+                    safe(row.gradeLabel()),
                     safe(row.remarks())
             ));
         }

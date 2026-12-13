@@ -94,15 +94,14 @@ public class GradeService {
         grade.setTerm(request.term());
         grade.setAcademicYear(request.academicYear());
         grade.setSemester(request.semester());
-        grade.setMidtermGrade(request.midtermGrade());
-        grade.setFinalGrade(request.finalGrade());
-        grade.setFinalRating(Grade.computeFinalRating(request.midtermGrade(), request.finalGrade()));
-        grade.setRemarks(Grade.computeRemarks(grade.getFinalRating()));
+        applyGradeValues(grade, request);
         grade.setSubmittedBy(currentUserService.requireCurrentUser());
         gradeRepository.save(grade);
+        syncEnrollmentStatus(grade);
 
         activityLogService.recordCurrent("GRADE_CREATE", "Grade", grade.getId(),
-                "Posted grade " + grade.getFinalRating() + " for " + student.getStudentNumber()
+                "Posted grade " + Grade.label(grade.getRemarks(), grade.getFinalRating())
+                        + " for " + student.getStudentNumber()
                         + " in " + schedule.getSubject().getSubjectCode());
         publishGradeEvent("grade.posted", grade, schedule, student, null);
         return GradeDtos.GradeResponse.from(grade);
@@ -131,18 +130,18 @@ public class GradeService {
         }
 
         BigDecimal previousGrade = grade.getFinalRating();
+        String previousLabel = Grade.label(grade.getRemarks(), grade.getFinalRating());
         grade.setTerm(request.term());
         grade.setAcademicYear(request.academicYear());
         grade.setSemester(request.semester());
-        grade.setMidtermGrade(request.midtermGrade());
-        grade.setFinalGrade(request.finalGrade());
-        grade.setFinalRating(Grade.computeFinalRating(request.midtermGrade(), request.finalGrade()));
-        grade.setRemarks(Grade.computeRemarks(grade.getFinalRating()));
+        applyGradeValues(grade, request);
         grade.setSubmittedBy(currentUserService.requireCurrentUser());
         gradeRepository.save(grade);
+        syncEnrollmentStatus(grade);
 
         activityLogService.recordCurrent("GRADE_UPDATE", "Grade", grade.getId(),
-                "Updated grade from " + previousGrade + " to " + grade.getFinalRating()
+                "Updated grade from " + previousLabel + " to "
+                        + Grade.label(grade.getRemarks(), grade.getFinalRating())
                         + " for " + grade.getStudent().getStudentNumber());
         publishGradeEvent("grade.updated", grade, schedule, grade.getStudent(), previousGrade);
         return GradeDtos.GradeResponse.from(grade);
@@ -152,6 +151,11 @@ public class GradeService {
     public void delete(Long id) {
         Grade grade = gradeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Grade record not found."));
+        if (grade.getRemarks() == Grade.Remarks.DROPPED) {
+            enrollmentRepository.findByStudentIdAndScheduleId(
+                            grade.getStudent().getId(), grade.getSchedule().getId())
+                    .ifPresent(enrollment -> enrollment.setStatus(Enrollment.Status.ENROLLED));
+        }
         gradeRepository.delete(grade);
         activityLogService.recordCurrent("GRADE_DELETE", "Grade", id,
                 "Deleted grade record for " + grade.getStudent().getStudentNumber());
@@ -197,12 +201,52 @@ public class GradeService {
         data.put("semester", grade.getSemester());
         data.put("academicYear", grade.getAcademicYear());
         data.put("finalRating", grade.getFinalRating() != null ? grade.getFinalRating().toPlainString() : null);
+        data.put("remarks", grade.getRemarks() != null ? grade.getRemarks().name() : null);
+        data.put("gradeLabel", Grade.label(grade.getRemarks(), grade.getFinalRating()));
         if (previousGrade != null) {
             data.put("previousGrade", previousGrade.toPlainString());
             data.put("newGrade", grade.getFinalRating() != null ? grade.getFinalRating().toPlainString() : null);
         }
         data.put("postedBy", currentUserService.requireCurrentUser().getFullName());
         eventPublisher.publish(type, data);
+    }
+
+    /**
+     * Applies a numeric or special grade. INC and DRP records carry no numeric
+     * final rating, while numeric grades are still marked PASSED or FAILED
+     * automatically.
+     */
+    private void applyGradeValues(Grade grade, GradeDtos.GradeRequest request) {
+        Grade.Remarks requested = parseRemarks(request.remarks());
+        Grade.Remarks special = requested == Grade.Remarks.INCOMPLETE
+                || requested == Grade.Remarks.DROPPED ? requested : null;
+        BigDecimal rating = special == null
+                ? Grade.computeFinalRating(request.midtermGrade(), request.finalGrade())
+                : null;
+        if (special == null && rating == null) {
+            throw new BadRequestException(
+                    "Enter a midterm or final grade, or mark the subject as INC or DROPPED.");
+        }
+        grade.setMidtermGrade(special == null ? request.midtermGrade() : null);
+        grade.setFinalGrade(special == null ? request.finalGrade() : null);
+        grade.setFinalRating(rating);
+        grade.setRemarks(special != null ? special : Grade.computeRemarks(rating));
+    }
+
+    /**
+     * A DRP grade drops the student from the class; replacing it with a numeric
+     * or INC grade restores the active enrollment.
+     */
+    private void syncEnrollmentStatus(Grade grade) {
+        enrollmentRepository.findByStudentIdAndScheduleId(
+                        grade.getStudent().getId(), grade.getSchedule().getId())
+                .ifPresent(enrollment -> {
+                    if (grade.getRemarks() == Grade.Remarks.DROPPED) {
+                        enrollment.setStatus(Enrollment.Status.DROPPED);
+                    } else if (enrollment.getStatus() == Enrollment.Status.DROPPED) {
+                        enrollment.setStatus(Enrollment.Status.ENROLLED);
+                    }
+                });
     }
 
     private Grade.Remarks parseRemarks(String value) {
@@ -228,6 +272,8 @@ public class GradeService {
         private long count;
         private long passed;
         private long failed;
+        private long incomplete;
+        private long dropped;
 
         private SummaryAccumulator(Long studentId, String studentNumber, String studentName) {
             this.studentId = studentId;
@@ -244,13 +290,26 @@ public class GradeService {
                 passed++;
             } else if (remarks == Grade.Remarks.FAILED) {
                 failed++;
+            } else if (remarks == Grade.Remarks.INCOMPLETE) {
+                incomplete++;
+            } else if (remarks == Grade.Remarks.DROPPED) {
+                dropped++;
             }
         }
 
         private GradeDtos.GradeSummaryRow toRow() {
             BigDecimal average = count == 0 ? null
                     : total.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP);
-            String remarks = failed > 0 ? "WITH FAILED SUBJECTS" : "PASSED";
+            String remarks;
+            if (failed > 0) {
+                remarks = "WITH FAILED SUBJECTS";
+            } else if (incomplete > 0) {
+                remarks = "WITH INCOMPLETE GRADES";
+            } else if (dropped > 0) {
+                remarks = "WITH DROPPED SUBJECTS";
+            } else {
+                remarks = "PASSED";
+            }
             return new GradeDtos.GradeSummaryRow(studentId, studentNumber, studentName,
                     count, average, remarks);
         }

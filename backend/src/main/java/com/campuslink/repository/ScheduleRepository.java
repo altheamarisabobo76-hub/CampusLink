@@ -91,6 +91,27 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
                            @Param("instructorId") Long instructorId,
                            @Param("classroomId") Long classroomId);
 
+    @Query("""
+            select s from Schedule s
+            join fetch s.subject
+            join fetch s.instructor i
+            join fetch i.user
+            join fetch s.classroom
+            where s.status = com.campuslink.entity.Schedule.Status.ACTIVE
+              and s.id <> :excludeId
+              and s.dayOfWeek = :day
+              and s.startTime < :endTime
+              and s.endTime > :startTime
+              and (s.instructor.id = :instructorId or s.classroom.id = :classroomId)
+            order by s.startTime
+            """)
+    List<Schedule> findOverlapping(@Param("excludeId") Long excludeId,
+                                   @Param("day") Schedule.Day day,
+                                   @Param("startTime") LocalTime startTime,
+                                   @Param("endTime") LocalTime endTime,
+                                   @Param("instructorId") Long instructorId,
+                                   @Param("classroomId") Long classroomId);
+
     long countByInstructorId(Long instructorId);
 
     long countBySubjectId(Long subjectId);

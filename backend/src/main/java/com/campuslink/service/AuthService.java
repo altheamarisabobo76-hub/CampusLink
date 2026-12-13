@@ -292,6 +292,17 @@ public class AuthService {
             user.setEmail(request.email().trim().toLowerCase());
         }
         user.setPhone(request.phone());
+        if (request.profilePhoto() != null) {
+            String photo = request.profilePhoto().trim();
+            if (photo.isEmpty()) {
+                user.setProfilePhoto(null);
+            } else {
+                if (!photo.matches("^data:image/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$")) {
+                    throw new BadRequestException("Profile photo must be a PNG, JPEG or WebP image.");
+                }
+                user.setProfilePhoto(photo);
+            }
+        }
         userRepository.save(user);
 
         studentRepository.findByUserId(user.getId()).ifPresent(student -> {

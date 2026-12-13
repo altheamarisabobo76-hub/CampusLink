@@ -55,6 +55,7 @@
           <option>PASSED</option>
           <option>FAILED</option>
           <option>INCOMPLETE</option>
+          <option>DROPPED</option>
         </select>
       </div>
       <div class="d-flex gap-2">
@@ -125,11 +126,20 @@
               <input class="form-control" id="gradeYear" name="academicYear" required maxlength="20" placeholder="2026-2027">
             </div>
             <div class="col-md-4">
-              <label class="form-label" for="gradeMidterm">Midterm grade *</label>
+              <label class="form-label" for="gradeStatus">Grade status *</label>
+              <select class="form-select" id="gradeStatus" name="remarks" required>
+                <option value="NUMERIC">Numeric grade (computed)</option>
+                <option value="INCOMPLETE">INC &mdash; Incomplete</option>
+                <option value="DROPPED">DRP &mdash; Dropped</option>
+              </select>
+              <div class="form-text" id="gradeStatusHelp">Enter midterm and final grades to compute the rating.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="gradeMidterm">Midterm grade</label>
               <input class="form-control" id="gradeMidterm" name="midtermGrade" type="number" step="0.01" min="1" max="5" required>
             </div>
             <div class="col-md-4">
-              <label class="form-label" for="gradeFinal">Final grade *</label>
+              <label class="form-label" for="gradeFinal">Final grade</label>
               <input class="form-control" id="gradeFinal" name="finalGrade" type="number" step="0.01" min="1" max="5" required>
             </div>
             <div class="col-md-4">

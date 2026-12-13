@@ -8,16 +8,40 @@
   const recordEl = document.getElementById("profileRecord");
   const form = document.getElementById("profileForm");
   const passwordForm = document.getElementById("passwordForm");
+  const photoPreviewEl = document.getElementById("profilePhotoPreview");
+  const photoInput = document.getElementById("profilePhotoInput");
+  const photoRemoveBtn = document.getElementById("profilePhotoRemove");
+  const photoHelp = document.getElementById("profilePhotoHelp");
   let me = null;
   let student = null;
   let instructor = null;
+  let pendingPhoto;
+
+  const PHOTO_HELP = "PNG, JPEG or WebP up to 5 MB. Images are resized to 256 x 256.";
 
   function isStudent() { return me && me.role === "STUDENT"; }
   function isInstructor() { return me && me.role === "INSTRUCTOR"; }
 
+  function currentPhoto() {
+    return pendingPhoto === undefined ? me.profilePhoto : pendingPhoto;
+  }
+
+  function renderPhoto() {
+    const photo = currentPhoto();
+    photoPreviewEl.innerHTML = UI.avatar({ fullName: me.fullName, profilePhoto: photo }, "avatar-lg");
+    photoRemoveBtn.classList.toggle("d-none", !photo);
+  }
+
+  function resetPhoto() {
+    pendingPhoto = undefined;
+    photoInput.value = "";
+    photoHelp.textContent = PHOTO_HELP;
+    renderPhoto();
+  }
+
   function renderIdentity() {
     identityEl.innerHTML =
-      '<div class="avatar avatar-lg mx-auto mb-2">' + UI.initials(me.fullName) + "</div>" +
+      '<div class="d-flex justify-content-center mb-2">' + UI.avatar(me, "avatar-lg") + "</div>" +
       '<h3 style="font-size:1.05rem;font-weight:750;margin-bottom:.15rem;">' + UI.escapeHtml(me.fullName) + "</h3>" +
       '<div class="text-muted-2" style="font-size:.82rem;">@' + UI.escapeHtml(me.username) + "</div>" +
       '<div class="d-flex justify-content-center gap-2 mt-2">' + UI.badge(me.role) + UI.badge(me.status) + "</div>";
@@ -72,6 +96,7 @@
     }
     Page.clearInvalid(form);
     document.getElementById("profileFormAlert").innerHTML = "";
+    resetPhoto();
   }
 
   function renderAll() {
@@ -97,6 +122,58 @@
     fill();
   });
 
+  photoInput.addEventListener("change", function () {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      photoHelp.textContent = "Choose a PNG, JPEG or WebP image.";
+      photoInput.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      photoHelp.textContent = "That image is larger than 5 MB. Choose a smaller file.";
+      photoInput.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+      const image = new Image();
+      image.onload = function () {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        const scale = Math.max(size / image.width, size / image.height);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+        pendingPhoto = canvas.toDataURL("image/jpeg", 0.85);
+        renderPhoto();
+        photoHelp.textContent = "Photo ready. Click Save profile to upload it.";
+      };
+      image.onerror = function () {
+        photoHelp.textContent = "That image could not be read. Try a different file.";
+        photoInput.value = "";
+      };
+      image.src = reader.result;
+    };
+    reader.onerror = function () {
+      photoHelp.textContent = "That image could not be read. Try a different file.";
+      photoInput.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  photoRemoveBtn.addEventListener("click", function () {
+    pendingPhoto = null;
+    photoInput.value = "";
+    renderPhoto();
+    photoHelp.textContent = "Photo will be removed when you save your profile.";
+  });
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     Page.clearInvalid(form);
@@ -110,6 +187,9 @@
       email: document.getElementById("profileEmail").value.trim(),
       phone: document.getElementById("profilePhone").value.trim()
     };
+    if (pendingPhoto !== undefined) {
+      body.profilePhoto = pendingPhoto === null ? "" : pendingPhoto;
+    }
     if (isStudent()) {
       body.address = document.getElementById("profileAddress").value.trim();
       body.guardianName = document.getElementById("profileGuardianName").value.trim();

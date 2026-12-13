@@ -38,6 +38,9 @@ public class RabbitMQConfig {
             "attendance.updated",
             "schedule.updated",
             "enrollment.created",
+            "enrollment.bulk-created",
+            "enrollment.updated",
+            "enrollment.removed",
             "user.login"
     );
 

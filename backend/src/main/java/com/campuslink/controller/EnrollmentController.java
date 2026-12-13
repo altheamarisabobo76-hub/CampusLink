@@ -53,6 +53,14 @@ public class EnrollmentController {
         return enrollmentService.create(request);
     }
 
+    @PostMapping("/bulk")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public EnrollmentDtos.BulkEnrollmentResponse createBulk(
+            @Valid @RequestBody EnrollmentDtos.BulkEnrollmentRequest request) {
+        return enrollmentService.createBulk(request);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public EnrollmentDtos.EnrollmentResponse update(

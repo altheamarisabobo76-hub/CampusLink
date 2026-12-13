@@ -107,6 +107,17 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  function avatar(user, extraClass) {
+    const name = user && (user.fullName || user.username) ? String(user.fullName || user.username) : "";
+    const photo = user && user.profilePhoto ? String(user.profilePhoto) : "";
+    const cls = "avatar" + (extraClass ? " " + extraClass : "");
+    if (photo) {
+      return '<span class="' + cls + ' avatar-photo">' +
+        '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name || "Profile photo") + '"></span>';
+    }
+    return '<span class="' + cls + '">' + escapeHtml(initials(name)) + '</span>';
+  }
+
   function cssStatus(value) {
     const v = String(value || "").toUpperCase();
     if (["ACTIVE", "ENROLLED", "PUBLISHED", "PRESENT", "PASSED", "UP", "CONSUMED", "COMPLETED", "SUCCESS"].indexOf(v) >= 0) return "green";
@@ -296,6 +307,7 @@
     fmtTime: fmtTime,
     relativeTime: relativeTime,
     initials: initials,
+    avatar: avatar,
     badge: badge,
     cssStatus: cssStatus,
     prettyEnum: prettyEnum,

@@ -31,3 +31,7 @@ run/
 # Local database dumps created while testing
 *.sql.bak
 database/backup/
+
+# Offline student directory and desktop shortcuts (contain personal data)
+offline/
+All-Students-Offline.url

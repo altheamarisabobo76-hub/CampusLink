@@ -18,7 +18,9 @@
         <h2 class="page-title">Enrollments</h2>
         <p class="page-description" id="enrollmentDescription">Students and the class sections they are enrolled in.</p>
       </div>
-      <button class="btn btn-primary" id="addEnrollmentBtn" type="button">Add enrollment</button>
+      <button class="btn btn-primary d-inline-flex align-items-center gap-1" id="addEnrollmentBtn" type="button">
+        <span class="d-inline-flex" style="width:15px;height:15px;" id="addEnrollmentIcon"></span> Enroll student
+      </button>
     </div>
 
     <div class="filter-bar" id="enrollmentFilterBar">
@@ -64,12 +66,191 @@
   </main>
 </div>
 
+<!-- Enrollment assignment wizard -->
+<div class="modal fade" id="enrollWizardModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title mb-0">Enroll a student</h5>
+          <div class="text-muted-2" style="font-size:.76rem;">Select the student, assign subjects and class schedules, then confirm.</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="enroll-steps" id="enrollSteps">
+          <div class="enroll-step active" data-step="1">
+            <span class="num">1</span>
+            <div><div class="title">Student</div><div class="meta">Find or register</div></div>
+          </div>
+          <div class="enroll-step" data-step="2">
+            <span class="num">2</span>
+            <div><div class="title">Subjects &amp; schedules</div><div class="meta">Assign class sections</div></div>
+          </div>
+          <div class="enroll-step" data-step="3">
+            <span class="num">3</span>
+            <div><div class="title">Review</div><div class="meta">Confirm enrollment</div></div>
+          </div>
+        </div>
+
+        <div id="enrollWizardAlert"></div>
+
+        <section class="enroll-panel" id="enrollStep1">
+          <div class="row g-3">
+            <div class="col-lg-7">
+              <div class="enroll-card h-100">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <h3>Find an existing student</h3>
+                  <span class="text-muted-2" style="font-size:.68rem;" id="enrollStudentResultsCount"></span>
+                </div>
+                <div class="input-group mb-2">
+                  <input class="form-control" id="enrollStudentSearch" placeholder="Student ID, name, email or username" autocomplete="off">
+                  <button class="btn btn-primary" id="enrollStudentSearchBtn" type="button">Search</button>
+                </div>
+                <div class="enroll-student-results" id="enrollStudentResults">
+                  <div class="enroll-empty">Search for a student to begin.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="enroll-card" id="enrollSelectedStudentCard">
+                <div class="enroll-empty">No student selected yet.</div>
+              </div>
+              <div class="enroll-card mt-3">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <h3>Student without an account?</h3>
+                  <button class="btn btn-sm btn-outline-primary" id="enrollRegisterToggle" type="button">Register</button>
+                </div>
+                <div class="text-muted-2 mt-1" style="font-size:.72rem;" id="enrollRegisterHint">
+                  Create a new student record and continue enrolling in one flow.
+                </div>
+                <div class="d-none" id="enrollRegisterWrap">
+                  <form id="enrollRegisterForm" class="mt-3" novalidate>
+                    <div id="enrollRegisterAlert"></div>
+                    <div class="row g-2">
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollStudentNumber">Student ID *</label>
+                        <input class="form-control form-control-sm" id="enrollStudentNumber" name="studentNumber" required maxlength="30" placeholder="2026-0001">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollFullName">Full name *</label>
+                        <input class="form-control form-control-sm" id="enrollFullName" name="fullName" required maxlength="120" placeholder="Juan Dela Cruz">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollUsername">Username *</label>
+                        <input class="form-control form-control-sm" id="enrollUsername" name="username" required minlength="3" maxlength="50" placeholder="juan.delacruz">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollEmail">Email *</label>
+                        <input class="form-control form-control-sm" id="enrollEmail" name="email" type="email" required placeholder="juan@campuslink.edu">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollPassword">Password *</label>
+                        <input class="form-control form-control-sm" id="enrollPassword" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label" for="enrollPhone">Mobile number</label>
+                        <input class="form-control form-control-sm" id="enrollPhone" name="phone" maxlength="30" placeholder="0917-000-0000">
+                      </div>
+                      <div class="col-sm-7">
+                        <label class="form-label" for="enrollProgram">Program *</label>
+                        <select class="form-select form-select-sm" id="enrollProgram" name="program" required>
+                          <option value="">Select program</option>
+                          <option>BS Information Technology</option>
+                          <option>BS Computer Science</option>
+                          <option>BS Business Administration</option>
+                          <option>Bachelor of Secondary Education</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-2">
+                        <label class="form-label" for="enrollYearLevel">Year *</label>
+                        <select class="form-select form-select-sm" id="enrollYearLevel" name="yearLevel" required>
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
+                          <option value="6">6</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-3">
+                        <label class="form-label" for="enrollSection">Section</label>
+                        <input class="form-control form-control-sm" id="enrollSection" name="section" maxlength="30" placeholder="BSIT-3A">
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100 mt-3" id="enrollRegisterBtn" type="submit">Create account &amp; select</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="enroll-panel d-none" id="enrollStep2">
+          <div class="row g-3">
+            <div class="col-lg-8">
+              <div class="enroll-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <h3>Available subjects &amp; class schedules</h3>
+                  <span class="text-muted-2" style="font-size:.68rem;" id="enrollOfferingCount"></span>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-md-4">
+                    <label class="form-label" for="enrollYearFilter">Academic year</label>
+                    <select class="form-select form-select-sm" id="enrollYearFilter"></select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="enrollSemesterFilter">Semester</label>
+                    <select class="form-select form-select-sm" id="enrollSemesterFilter"></select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="enrollSubjectSearch">Search subject</label>
+                    <input class="form-control form-control-sm" id="enrollSubjectSearch" placeholder="Code, name, instructor or section">
+                  </div>
+                </div>
+                <div class="enroll-subject-list" id="enrollSubjectList">
+                  <div class="enroll-empty">Select a student first.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="enroll-card">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <h3>Selected subjects</h3>
+                  <span class="badge-soft blue" id="enrollSelectedCount">0</span>
+                </div>
+                <div id="enrollSelectedList" class="mt-2">
+                  <div class="enroll-empty">No subject selected yet.</div>
+                </div>
+                <div class="enroll-total"><span>Total units</span><strong id="enrollTotalUnits">0</strong></div>
+                <div class="text-muted-2 mt-2" style="font-size:.7rem;" id="enrollTermLabel"></div>
+              </div>
+              <div class="mt-3" id="enrollConflictWarnings"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="enroll-panel d-none" id="enrollStep3">
+          <div id="enrollSummary"></div>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border me-auto" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-light border d-none" id="enrollBackBtn">Back</button>
+        <button type="button" class="btn btn-primary" id="enrollNextBtn" disabled>Continue</button>
+        <button type="button" class="btn btn-success d-none" id="enrollConfirmBtn">Confirm enrollment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit a single enrollment -->
 <div class="modal fade" id="enrollmentModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <form id="enrollmentForm" novalidate>
         <div class="modal-header">
-          <h5 class="modal-title" id="enrollmentModalTitle">Add enrollment</h5>
+          <h5 class="modal-title" id="enrollmentModalTitle">Edit enrollment</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -99,6 +280,25 @@
           <button type="submit" class="btn btn-primary" id="enrollmentSaveBtn">Save enrollment</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment history -->
+<div class="modal fade" id="enrollmentHistoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title mb-0" id="enrollmentHistoryTitle">Enrollment history</h5>
+          <div class="text-muted-2" style="font-size:.74rem;" id="enrollmentHistorySubtitle"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="enrollmentHistoryBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+      </div>
     </div>
   </div>
 </div>

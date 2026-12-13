@@ -20,14 +20,13 @@ public final class GradeDtos {
             @NotBlank(message = "Term is required") String term,
             @NotBlank(message = "Academic year is required") String academicYear,
             @NotBlank(message = "Semester is required") String semester,
-            @NotNull(message = "Midterm grade is required")
             @DecimalMin(value = "1.00", message = "Grade must be between 1.00 and 5.00")
             @DecimalMax(value = "5.00", message = "Grade must be between 1.00 and 5.00")
             BigDecimal midtermGrade,
-            @NotNull(message = "Final grade is required")
             @DecimalMin(value = "1.00", message = "Grade must be between 1.00 and 5.00")
             @DecimalMax(value = "5.00", message = "Grade must be between 1.00 and 5.00")
-            BigDecimal finalGrade
+            BigDecimal finalGrade,
+            String remarks
     ) {
     }
 
@@ -47,6 +46,7 @@ public final class GradeDtos {
             BigDecimal midtermGrade,
             BigDecimal finalGrade,
             BigDecimal finalRating,
+            String gradeLabel,
             String remarks,
             String submittedBy,
             LocalDateTime updatedAt
@@ -68,6 +68,7 @@ public final class GradeDtos {
                     grade.getMidtermGrade(),
                     grade.getFinalGrade(),
                     grade.getFinalRating(),
+                    Grade.label(grade.getRemarks(), grade.getFinalRating()),
                     grade.getRemarks() != null ? grade.getRemarks().name() : null,
                     grade.getSubmittedBy() != null ? grade.getSubmittedBy().getFullName() : null,
                     grade.getUpdatedAt()

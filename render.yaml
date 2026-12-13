@@ -17,7 +17,9 @@ services:
       - key: CAMPUSLINK_JWT_SECRET
         generateValue: true
       - key: CAMPUSLINK_RABBIT_ENABLED
-        value: "false"
+        value: "true"
+      - key: CAMPUSLINK_RABBIT_URL
+        sync: false
       - key: CAMPUSLINK_DDL_AUTO
         value: "update"
       - key: CAMPUSLINK_DEMO_SEED

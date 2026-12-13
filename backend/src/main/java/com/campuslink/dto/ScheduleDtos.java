@@ -48,7 +48,8 @@ public final class ScheduleDtos {
             String semester,
             String academicYear,
             String status,
-            long enrolledCount
+            long enrolledCount,
+            int classroomCapacity
     ) {
         public static ScheduleResponse from(Schedule schedule, long enrolledCount) {
             return new ScheduleResponse(
@@ -70,7 +71,8 @@ public final class ScheduleDtos {
                     schedule.getSemester(),
                     schedule.getAcademicYear(),
                     schedule.getStatus().name(),
-                    enrolledCount
+                    enrolledCount,
+                    schedule.getClassroom().getCapacity() == null ? 0 : schedule.getClassroom().getCapacity()
             );
         }
     }

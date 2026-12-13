@@ -86,7 +86,7 @@
     });
 
     html += '</div><div class="sidebar-user">' +
-      '<div class="avatar">' + UI.initials(currentUser.fullName) + '</div>' +
+      UI.avatar(currentUser) +
       '<div class="flex-grow-1 min-w-0"><div class="u-name text-truncate">' + UI.escapeHtml(currentUser.fullName) + '</div>' +
       '<div class="u-role">' + UI.escapeHtml(UI.prettyEnum(role)) + '</div></div>' +
       '<button class="btn btn-sm text-light p-1" id="sidebarLogout" title="Sign out" aria-label="Sign out">' + UI.icon("logout") + '</button>' +
@@ -109,7 +109,7 @@
       UI.icon("notifications") + '<span class="dot" id="topbarDot" style="display:none"></span></a>' +
       '<div class="dropdown">' +
       '<button class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">' +
-      '<span class="avatar">' + UI.initials(currentUser.fullName) + '</span>' +
+      UI.avatar(currentUser) +
       '<span class="d-none d-md-block text-start"><span class="d-block" style="font-size:.8rem;font-weight:700;line-height:1.1">' + UI.escapeHtml(currentUser.fullName) + '</span>' +
       '<span class="d-block text-muted-2" style="font-size:.68rem">' + UI.escapeHtml(UI.prettyEnum(currentUser.role)) + '</span></span>' +
       '</button>' +

@@ -23,7 +23,8 @@ public class Grade extends BaseEntity {
     public enum Remarks {
         PASSED,
         FAILED,
-        INCOMPLETE
+        INCOMPLETE,
+        DROPPED
     }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -79,6 +80,30 @@ public class Grade extends BaseEntity {
             return Remarks.INCOMPLETE;
         }
         return finalRating.compareTo(new BigDecimal("3.00")) <= 0 ? Remarks.PASSED : Remarks.FAILED;
+    }
+
+    /**
+     * Human-readable grade for a record: a numeric rating, or INC / DRP for
+     * incomplete and dropped subjects.
+     */
+    public static String label(Remarks remarks, BigDecimal finalRating) {
+        if (remarks == Remarks.INCOMPLETE) {
+            return "INC";
+        }
+        if (remarks == Remarks.DROPPED) {
+            return "DRP";
+        }
+        return finalRating != null ? finalRating.toPlainString() : null;
+    }
+
+    public static String label(Remarks remarks) {
+        if (remarks == Remarks.INCOMPLETE) {
+            return "INC";
+        }
+        if (remarks == Remarks.DROPPED) {
+            return "DRP";
+        }
+        return remarks != null ? remarks.name() : null;
     }
 
     public Schedule getSchedule() {

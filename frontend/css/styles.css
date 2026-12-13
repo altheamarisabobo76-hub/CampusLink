@@ -238,6 +238,14 @@ a { text-decoration: none; }
   display: inline-grid; place-items: center;
   font-size: 0.72rem; font-weight: 700;
   flex: none;
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
 }
 .avatar.avatar-lg { width: 64px; height: 64px; font-size: 1.15rem; }
 
@@ -473,4 +481,79 @@ a { text-decoration: none; }
   .filter-bar .filter-item.search { flex-basis: 100%; }
   .table-card { border-radius: 12px; }
   .modal-body { padding: 1rem; }
+}
+
+/* --------------------------------------------------------------------------
+   Enrollment assignment wizard
+   -------------------------------------------------------------------------- */
+.enroll-steps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.enroll-step {
+  flex: 1 1 160px; display: flex; align-items: center; gap: 0.6rem;
+  border: 1px solid var(--cl-border); border-radius: 12px; background: #f8fafc;
+  padding: 0.55rem 0.7rem; color: var(--cl-muted);
+}
+.enroll-step .num {
+  width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: #e2e8f0; color: #475569; font-size: 0.74rem; font-weight: 800;
+}
+.enroll-step .title { font-size: 0.79rem; font-weight: 800; color: #1e293b; line-height: 1.2; }
+.enroll-step .meta { font-size: 0.66rem; color: var(--cl-muted); }
+.enroll-step.active { border-color: var(--cl-blue); background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1); }
+.enroll-step.active .num { background: var(--cl-blue); color: #fff; }
+.enroll-step.done .num { background: #0d9488; color: #fff; }
+
+.enroll-card { border: 1px solid var(--cl-border); border-radius: 14px; background: #fff; padding: 1rem; }
+.enroll-card h3 { font-size: 0.84rem; font-weight: 800; margin: 0; color: #1e293b; }
+
+.enroll-student-results { max-height: 340px; overflow-y: auto; border: 1px solid var(--cl-border); border-radius: 10px; }
+.enroll-student-row {
+  display: flex; align-items: center; gap: 0.65rem; width: 100%; text-align: left;
+  border: 0; border-bottom: 1px solid #eef2f7; background: #fff; padding: 0.55rem 0.65rem;
+}
+.enroll-student-row:last-child { border-bottom: 0; }
+.enroll-student-row:hover { background: #f8fafc; }
+.enroll-student-row.is-selected { background: #eff6ff; }
+.enroll-student-row .meta { font-size: 0.68rem; color: var(--cl-muted); line-height: 1.4; }
+
+.enroll-subject-list { display: flex; flex-direction: column; gap: 0.6rem; max-height: 470px; overflow-y: auto; padding-right: 0.2rem; }
+.enroll-subject-card {
+  border: 1px solid var(--cl-border); border-radius: 12px; padding: 0.7rem 0.8rem;
+  background: #fff; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.enroll-subject-card.is-selected { border-color: var(--cl-blue); background: #f8fbff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+.enroll-subject-card.is-disabled { opacity: 0.7; background: #f8fafc; }
+.enroll-subject-head { display: flex; align-items: flex-start; gap: 0.55rem; }
+.enroll-subject-head input[type="checkbox"] { width: 18px; height: 18px; margin-top: 0.15rem; flex: none; }
+.enroll-subject-title { font-size: 0.82rem; font-weight: 800; color: #1e293b; line-height: 1.3; }
+.enroll-subject-meta { font-size: 0.68rem; color: var(--cl-muted); line-height: 1.45; }
+
+.enroll-schedule-options { display: grid; gap: 0.35rem; margin-top: 0.55rem; padding-left: 1.55rem; }
+.enroll-schedule-option {
+  display: flex; gap: 0.5rem; align-items: flex-start; border: 1px solid #eef2f7;
+  border-radius: 9px; padding: 0.45rem 0.55rem; font-size: 0.73rem; background: #fff; cursor: pointer;
+}
+.enroll-schedule-option:hover { border-color: #cbd5e1; }
+.enroll-schedule-option.is-selected { border-color: var(--cl-blue); background: #eff6ff; }
+.enroll-schedule-option.is-disabled { opacity: 0.55; cursor: not-allowed; background: #f8fafc; }
+.enroll-schedule-option input { margin-top: 0.16rem; flex: none; }
+.enroll-schedule-option .sched-main { font-weight: 700; color: #334155; line-height: 1.35; }
+.enroll-schedule-option .sched-meta { font-size: 0.66rem; color: var(--cl-muted); line-height: 1.45; }
+
+.enroll-selected-item { display: flex; gap: 0.5rem; align-items: flex-start; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding: 0.45rem 0; font-size: 0.75rem; }
+.enroll-selected-item:last-child { border-bottom: 0; }
+.enroll-selected-item .sub { font-size: 0.66rem; color: var(--cl-muted); line-height: 1.45; }
+.enroll-selected-item button { flex: none; }
+.enroll-total { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #e2e8f0; margin-top: 0.5rem; padding-top: 0.55rem; font-size: 0.8rem; font-weight: 700; }
+.enroll-empty { border: 1px dashed var(--cl-border); border-radius: 10px; padding: 1rem; text-align: center; color: var(--cl-muted); font-size: 0.78rem; }
+
+.enroll-summary-table th { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--cl-muted); font-weight: 800; white-space: nowrap; }
+.enroll-summary-table td { font-size: 0.77rem; vertical-align: top; }
+.enroll-summary-hero { border: 1px solid var(--cl-border); border-radius: 14px; background: linear-gradient(135deg, #f8fbff, #ffffff); padding: 1rem; }
+.enroll-summary-hero h3 { font-size: 0.95rem; font-weight: 800; margin: 0; }
+.enroll-conflict-list { margin: 0; padding-left: 1.1rem; font-size: 0.76rem; }
+.enroll-conflict-list li { margin-bottom: 0.2rem; }
+
+@media (max-width: 991.98px) {
+  .enroll-step { flex-basis: 100%; }
+  .enroll-subject-list { max-height: none; }
 }

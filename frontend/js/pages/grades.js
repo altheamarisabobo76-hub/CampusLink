@@ -40,10 +40,18 @@
     return value === null || value === undefined ? "—" : UI.number(value, 2);
   }
 
+  function gradeText(row) {
+    if (row.gradeLabel) return row.gradeLabel;
+    if (row.remarks === "INCOMPLETE") return "INC";
+    if (row.remarks === "DROPPED") return "DRP";
+    return rating(row.finalRating);
+  }
+
   function renderStats() {
     const passed = rows.filter(function (r) { return r.remarks === "PASSED"; }).length;
     const failed = rows.filter(function (r) { return r.remarks === "FAILED"; }).length;
     const incomplete = rows.filter(function (r) { return r.remarks === "INCOMPLETE"; }).length;
+    const dropped = rows.filter(function (r) { return r.remarks === "DROPPED"; }).length;
     let total = 0, count = 0;
     rows.forEach(function (r) {
       if (r.finalRating !== null && r.finalRating !== undefined) {
@@ -55,9 +63,10 @@
     statsEl.innerHTML =
       statCard("Grade records", rows.length, "Within the current filter", "grades") +
       statCard("Average rating", rating(average), "1.00 is highest", "reports", "accent-teal") +
-      statCard("Passed", passed, failed + " failed subjects", "check", "accent-amber") +
-      statCard("Incomplete", incomplete, failed ? "Needs follow-up" : "All records complete", "clock",
-        failed ? "accent-rose" : "accent-violet");
+      statCard("Passed", passed, failed + " failed", "check", "accent-amber") +
+      statCard("INC / Dropped", incomplete + dropped,
+        incomplete + " INC · " + dropped + " DRP", "clock",
+        (incomplete + dropped) ? "accent-rose" : "accent-violet");
   }
 
   function actions(row) {
@@ -81,7 +90,7 @@
         UI.escapeHtml(row.academicYear) + "</div></td>" +
         '<td class="text-center">' + rating(row.midtermGrade) + "</td>" +
         '<td class="text-center">' + rating(row.finalGrade) + "</td>" +
-        '<td class="text-center fw-bold">' + rating(row.finalRating) + "</td>" +
+        '<td class="text-center fw-bold">' + UI.escapeHtml(gradeText(row)) + "</td>" +
         "<td>" + UI.badge(row.remarks) + "</td>" +
         "<td>" + actions(row) + "</td></tr>";
     }).join("") : Page.emptyRow(9, "No grade records found", isStudent
@@ -132,10 +141,30 @@
     }
   }
 
+  function applyStatusMode() {
+    const status = document.getElementById("gradeStatus").value;
+    const special = status === "INCOMPLETE" || status === "DROPPED";
+    const midterm = document.getElementById("gradeMidterm");
+    const finals = document.getElementById("gradeFinal");
+    midterm.disabled = special;
+    finals.disabled = special;
+    midterm.required = !special;
+    finals.required = !special;
+    document.getElementById("gradeStatusHelp").textContent = special
+      ? (status === "INCOMPLETE"
+        ? "The student receives INC with no numeric rating. Midterm and final grades are not required."
+        : "The student receives DRP and is removed from the active class roster. Midterm and final grades are not required.")
+      : "Enter midterm and final grades to compute the rating.";
+    computePreview();
+  }
+
   function computePreview() {
+    const status = document.getElementById("gradeStatus").value;
+    const el = document.getElementById("gradeComputed");
+    if (status === "INCOMPLETE") { el.textContent = "INC — Incomplete"; return; }
+    if (status === "DROPPED") { el.textContent = "DRP — Dropped"; return; }
     const midterm = Number(document.getElementById("gradeMidterm").value);
     const finals = Number(document.getElementById("gradeFinal").value);
-    const el = document.getElementById("gradeComputed");
     if (!midterm || !finals) { el.textContent = "—"; return; }
     const value = midterm * 0.4 + finals * 0.6;
     const rounded = Math.round(value * 100) / 100;
@@ -175,6 +204,7 @@
     document.getElementById("gradeTerm").value = "Final";
     document.getElementById("gradeSemester").value = "First Semester";
     document.getElementById("gradeYear").value = "2026-2027";
+    document.getElementById("gradeStatus").value = "NUMERIC";
     document.getElementById("gradeComputed").textContent = "—";
 
     const list = scheduleOptions.length ? scheduleOptions
@@ -193,6 +223,8 @@
       document.getElementById("gradeYear").value = row.academicYear;
       document.getElementById("gradeMidterm").value = row.midtermGrade;
       document.getElementById("gradeFinal").value = row.finalGrade;
+      document.getElementById("gradeStatus").value =
+        row.remarks === "INCOMPLETE" || row.remarks === "DROPPED" ? row.remarks : "NUMERIC";
       document.getElementById("gradeSchedule").disabled = true;
       await loadEnrolledStudents(row.scheduleId, row.studentId);
       document.getElementById("gradeStudent").disabled = true;
@@ -203,7 +235,7 @@
       document.getElementById("gradeSchedule").disabled = false;
       await loadEnrolledStudents("", "");
     }
-    computePreview();
+    applyStatusMode();
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
   }
 
@@ -220,7 +252,7 @@
             '<div class="text-muted-2" style="font-size:.72rem;">' + UI.escapeHtml(r.studentNumber) + "</div></td>" +
             '<td class="text-center">' + UI.escapeHtml(r.subjectsGraded) + "</td>" +
             '<td class="text-center fw-bold">' + rating(r.averageRating) + "</td>" +
-            "<td>" + UI.badge(r.remarks === "PASSED" ? "PASSED" : "FAILED") + "</td></tr>";
+            "<td>" + UI.badge(r.remarks) + "</td></tr>";
         }).join("") + "</tbody></table></div>"
         : UI.emptyState("No grade summary", "Post grades to see per-student averages.");
     } catch (error) {
@@ -238,6 +270,7 @@
   });
   document.getElementById("gradeMidterm").addEventListener("input", computePreview);
   document.getElementById("gradeFinal").addEventListener("input", computePreview);
+  document.getElementById("gradeStatus").addEventListener("change", applyStatusMode);
 
   document.getElementById("gradeSearchBtn").addEventListener("click", load);
   document.getElementById("gradeResetBtn").addEventListener("click", function () {
@@ -280,15 +313,20 @@
       form.classList.add("was-validated");
       return;
     }
+    const status = document.getElementById("gradeStatus").value;
+    const special = status === "INCOMPLETE" || status === "DROPPED";
     const body = {
       scheduleId: Number(document.getElementById("gradeSchedule").value),
       studentId: Number(document.getElementById("gradeStudent").value),
       term: document.getElementById("gradeTerm").value.trim(),
       semester: document.getElementById("gradeSemester").value,
       academicYear: document.getElementById("gradeYear").value.trim(),
-      midtermGrade: Number(document.getElementById("gradeMidterm").value),
-      finalGrade: Number(document.getElementById("gradeFinal").value)
+      remarks: special ? status : null
     };
+    if (!special) {
+      body.midtermGrade = Number(document.getElementById("gradeMidterm").value);
+      body.finalGrade = Number(document.getElementById("gradeFinal").value);
+    }
     if (!body.scheduleId || !body.studentId) {
       document.getElementById("gradeFormAlert").innerHTML =
         '<div class="alert alert-warning py-2" style="font-size:.82rem;">Select a class and an enrolled student.</div>';

@@ -39,4 +39,13 @@ class GradeTest {
         assertEquals(Grade.Remarks.FAILED, Grade.computeRemarks(new BigDecimal("5.00")));
         assertEquals(Grade.Remarks.INCOMPLETE, Grade.computeRemarks(null));
     }
+
+    @Test
+    void labelsIncompleteAndDroppedGrades() {
+        assertEquals("INC", Grade.label(Grade.Remarks.INCOMPLETE, null));
+        assertEquals("DRP", Grade.label(Grade.Remarks.DROPPED, null));
+        assertEquals("2.60", Grade.label(Grade.Remarks.PASSED, new BigDecimal("2.60")));
+        assertEquals("PASSED", Grade.label(Grade.Remarks.PASSED));
+        assertEquals("DRP", Grade.label(Grade.Remarks.DROPPED));
+    }
 }
