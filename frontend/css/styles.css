@@ -122,6 +122,8 @@ a { text-decoration: none; }
 .sidebar-user .avatar { width: 36px; height: 36px; font-size: 0.8rem; }
 .sidebar-user .u-name { color: #f1f5f9; font-size: 0.82rem; font-weight: 600; line-height: 1.15; }
 .sidebar-user .u-role { color: #7c8aa5; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px; }
+.sidebar-user #sidebarLogout { flex: none; line-height: 1; display: inline-flex; align-items: center; justify-content: center; color: #f8fafc; }
+.sidebar-user #sidebarLogout .cl-icon { width: 18px; height: 18px; }
 
 .main-area {
   margin-left: var(--cl-sidebar-width);
@@ -198,7 +200,7 @@ a { text-decoration: none; }
   color: var(--cl-blue);
   margin-bottom: 0.7rem;
 }
-.stat-card .stat-icon svg { width: 20px; height: 20px; }
+.stat-card .stat-icon .cl-icon { width: 20px; height: 20px; }
 .stat-card.accent-teal .stat-icon { background: #ccfbf1; color: #0f766e; }
 .stat-card.accent-amber .stat-icon { background: #fef3c7; color: #b45309; }
 .stat-card.accent-rose .stat-icon { background: #ffe4e6; color: #be123c; }
@@ -269,7 +271,7 @@ a { text-decoration: none; }
 .btn-outline-primary:hover { background: #eef2ff; color: var(--cl-blue-dark); border-color: #a5b4fc; }
 .btn-sm { font-size: 0.76rem; padding: 0.3rem 0.6rem; }
 .btn-icon { padding: 0.3rem 0.45rem; line-height: 1; }
-.btn-icon svg { width: 15px; height: 15px; }
+.btn-icon .cl-icon { width: 15px; height: 15px; }
 
 .form-label { font-size: 0.76rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem; }
 .form-control, .form-select { border-radius: 9px; border-color: #d7deea; font-size: 0.85rem; padding: 0.48rem 0.7rem; }
@@ -290,7 +292,7 @@ a { text-decoration: none; }
 .filter-bar .filter-item.search { flex: 2 1 240px; }
 
 .empty-state { text-align: center; padding: 2.4rem 1rem; color: var(--cl-muted); }
-.empty-state svg { width: 44px; height: 44px; opacity: 0.35; margin-bottom: 0.6rem; }
+.empty-state .cl-icon { width: 44px; height: 44px; opacity: 0.35; margin-bottom: 0.6rem; }
 .empty-state h4 { font-size: 0.95rem; font-weight: 700; color: #475569; }
 .empty-state p { font-size: 0.8rem; margin: 0; }
 
@@ -314,7 +316,7 @@ a { text-decoration: none; }
 .setting-row { padding-bottom: 0.65rem; border-bottom: 1px dashed #eef2f7; }
 .setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
 
-.report-tabs .nav-link svg { width: 15px; height: 15px; margin-right: 0.3rem; vertical-align: -2px; }
+.report-tabs .nav-link .cl-icon { width: 15px; height: 15px; margin-right: 0.35rem; vertical-align: -0.15em; }
 
 .min-w-0 { min-width: 0; }
 
