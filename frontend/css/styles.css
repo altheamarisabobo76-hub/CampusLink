@@ -21,6 +21,9 @@
 
 * { box-sizing: border-box; }
 
+/* Inline SVG icon defaults. Container rules below override width/height. */
+svg.cl-icon { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; }
+
 html, body { height: 100%; }
 
 body {
@@ -164,6 +167,16 @@ a { text-decoration: none; }
   background: #ef4444; border: 2px solid #fff;
 }
 .topbar .icon-btn svg { width: 18px; height: 18px; }
+
+/* Account dropdown: consistent, vertically centered menu icons */
+#topbar .dropdown-menu .dropdown-item { display: flex; align-items: center; }
+#topbar .dropdown-menu .dropdown-item .cl-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-right: 0.55rem;
+  vertical-align: middle;
+}
 
 .content { padding: 1.5rem 1.6rem 2.5rem; flex: 1; }
 
