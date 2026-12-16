@@ -66,7 +66,9 @@ public final class AuthDtos {
     }
 
     public record RegisterRequest(
-            @NotBlank(message = "Student number is required") String studentNumber,
+            String role,
+            // Student fields
+            String studentNumber,
             @NotBlank(message = "Full name is required") @Size(max = 120) String fullName,
             @NotBlank(message = "Username is required")
             @Size(min = 3, max = 50)
@@ -74,10 +76,17 @@ public final class AuthDtos {
             String username,
             @NotBlank(message = "Email is required") @Email(message = "Enter a valid email") String email,
             @NotBlank(message = "Password is required") @Size(min = 8, max = 72) String password,
-            @NotBlank(message = "Program is required") String program,
-            @NotNull(message = "Year level is required") Integer yearLevel,
+            String program,
+            Integer yearLevel,
             String section,
-            String phone
+            String phone,
+            // Instructor fields
+            String employeeNumber,
+            String department,
+            String position,
+            String specialization,
+            java.time.LocalDate hireDate,
+            String office
     ) {
     }
 

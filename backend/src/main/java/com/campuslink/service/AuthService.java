@@ -159,11 +159,7 @@ public class AuthService {
     @Transactional
     public AuthDtos.LoginResponse register(AuthDtos.RegisterRequest request) {
         if (!settingsService.getBoolean("registration.enabled", true)) {
-            throw new BadRequestException("Student self-registration is currently disabled. "
-                    + "Please contact the registrar.");
-        }
-        if (studentRepository.existsByStudentNumber(request.studentNumber().trim())) {
-            throw new BadRequestException("Student number already exists.");
+            throw new BadRequestException("Self-registration is currently disabled. Please contact the administrator.");
         }
         if (userRepository.existsByUsername(request.username().trim())) {
             throw new BadRequestException("Username already exists.");
@@ -172,8 +168,13 @@ public class AuthService {
             throw new BadRequestException("Email already exists.");
         }
 
-        Role role = roleRepository.findByName(Role.RoleName.STUDENT)
-                .orElseThrow(() -> new BadRequestException("STUDENT role is not configured."));
+        String roleInput = request.role() == null || request.role().isBlank() ? "STUDENT" : request.role().trim().toUpperCase();
+        if (!"STUDENT".equals(roleInput) && !"INSTRUCTOR".equals(roleInput)) {
+            throw new BadRequestException("Only student or instructor self-registration is allowed.");
+        }
+        Role.RoleName roleName = "INSTRUCTOR".equals(roleInput) ? Role.RoleName.INSTRUCTOR : Role.RoleName.STUDENT;
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new BadRequestException(roleName.name() + " role is not configured."));
 
         User user = new User();
         user.setUsername(request.username().trim());
@@ -185,27 +186,63 @@ public class AuthService {
         user.setStatus(User.Status.ACTIVE);
         userRepository.save(user);
 
-        Student student = new Student();
-        student.setStudentNumber(request.studentNumber().trim());
-        student.setUser(user);
-        student.setProgram(request.program().trim());
-        student.setYearLevel(request.yearLevel());
-        student.setSection(request.section());
-        student.setEnrollmentStatus(Student.EnrollmentStatus.ENROLLED);
-        studentRepository.save(student);
+        if (roleName == Role.RoleName.STUDENT) {
+            if (request.studentNumber() == null || request.studentNumber().isBlank()) {
+                throw new BadRequestException("Student number is required.");
+            }
+            if (request.program() == null || request.program().isBlank()) {
+                throw new BadRequestException("Program is required.");
+            }
+            if (request.yearLevel() == null) {
+                throw new BadRequestException("Year level is required.");
+            }
+            if (studentRepository.existsByStudentNumber(request.studentNumber().trim())) {
+                throw new BadRequestException("Student number already exists.");
+            }
+            Student student = new Student();
+            student.setStudentNumber(request.studentNumber().trim());
+            student.setUser(user);
+            student.setProgram(request.program().trim());
+            student.setYearLevel(request.yearLevel());
+            student.setSection(request.section() == null || request.section().isBlank() ? null : request.section().trim());
+            student.setEnrollmentStatus(Student.EnrollmentStatus.ENROLLED);
+            studentRepository.save(student);
 
-        activityLogService.record(user, "STUDENT_REGISTER", "Student", student.getId(),
-                "Self-registered student account " + student.getStudentNumber());
+            activityLogService.record(user, "STUDENT_REGISTER", "Student", student.getId(),
+                    "Self-registered student account " + student.getStudentNumber());
 
-        Map<String, Object> event = new LinkedHashMap<>();
-        event.put("studentId", student.getId());
-        event.put("userId", user.getId());
-        event.put("studentNumber", student.getStudentNumber());
-        event.put("username", user.getUsername());
-        event.put("email", user.getEmail());
-        event.put("role", "STUDENT");
-        event.put("status", user.getStatus().name());
-        eventPublisher.publish("student.registered", event);
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("studentId", student.getId());
+            event.put("userId", user.getId());
+            event.put("studentNumber", student.getStudentNumber());
+            event.put("username", user.getUsername());
+            event.put("email", user.getEmail());
+            event.put("role", "STUDENT");
+            event.put("status", user.getStatus().name());
+            eventPublisher.publish("student.registered", event);
+        } else {
+            if (request.employeeNumber() == null || request.employeeNumber().isBlank()) {
+                throw new BadRequestException("Employee number is required.");
+            }
+            if (request.department() == null || request.department().isBlank()) {
+                throw new BadRequestException("Department is required.");
+            }
+            if (instructorRepository.existsByEmployeeNumber(request.employeeNumber().trim())) {
+                throw new BadRequestException("Employee number already exists.");
+            }
+            Instructor instructor = new Instructor();
+            instructor.setEmployeeNumber(request.employeeNumber().trim());
+            instructor.setUser(user);
+            instructor.setDepartment(request.department().trim());
+            instructor.setPosition(request.position() == null || request.position().isBlank() ? null : request.position().trim());
+            instructor.setSpecialization(request.specialization() == null || request.specialization().isBlank() ? null : request.specialization().trim());
+            instructor.setHireDate(request.hireDate());
+            instructor.setOffice(request.office() == null || request.office().isBlank() ? null : request.office().trim());
+            instructorRepository.save(instructor);
+
+            activityLogService.record(user, "INSTRUCTOR_REGISTER", "Instructor", instructor.getId(),
+                    "Self-registered instructor account " + instructor.getEmployeeNumber());
+        }
 
         String token = jwtService.generateToken(user);
         return new AuthDtos.LoginResponse(token, "Bearer", jwtService.getExpirationMs() / 1000,

@@ -97,11 +97,34 @@
     const form = document.getElementById("registerForm");
     const submit = document.getElementById("registerSubmit");
     const notice = document.getElementById("registrationNotice");
+    const roleSelect = document.getElementById("regRole");
+    const studentFields = document.querySelectorAll(".reg-student-field");
+    const instructorFields = document.querySelectorAll(".reg-instructor-field");
+
+    function syncRoleFields() {
+      const isInstructor = roleSelect && roleSelect.value === "INSTRUCTOR";
+      studentFields.forEach(function (el) { el.classList.toggle("d-none", isInstructor); });
+      instructorFields.forEach(function (el) { el.classList.toggle("d-none", !isInstructor); });
+      var sn = document.getElementById("regStudentNumber");
+      var prog = document.getElementById("regProgram");
+      var yr = document.getElementById("regYear");
+      var en = document.getElementById("regEmployeeNumber");
+      var dept = document.getElementById("regDepartment");
+      if (sn) sn.required = !isInstructor;
+      if (prog) prog.required = !isInstructor;
+      if (yr) yr.required = !isInstructor;
+      if (en) en.required = isInstructor;
+      if (dept) dept.required = isInstructor;
+    }
+    if (roleSelect) {
+      roleSelect.addEventListener("change", syncRoleFields);
+      syncRoleFields();
+    }
 
     loadBranding().then(function (settings) {
       if (settings && settings.registrationEnabled === false) {
         notice.innerHTML = '<div class="alert alert-warning py-2" style="font-size:.83rem;">' +
-          "Student self-registration is currently disabled. Please contact the registrar.</div>";
+          "Self-registration is currently disabled. Please contact the administrator.</div>";
         submit.disabled = true;
       }
     });
@@ -118,7 +141,17 @@
       }
       const data = UI.formToObject(form);
       delete data.confirmPassword;
-      data.yearLevel = Number(data.yearLevel);
+      if (data.yearLevel) data.yearLevel = Number(data.yearLevel);
+      else delete data.yearLevel;
+      if (!data.role) data.role = "STUDENT";
+      if (data.role !== "INSTRUCTOR") {
+        delete data.employeeNumber; delete data.department; delete data.position;
+        delete data.specialization; delete data.office; delete data.hireDate;
+      } else {
+        delete data.studentNumber; delete data.program; delete data.section;
+        if (data.yearLevel) delete data.yearLevel;
+        if (!data.hireDate) delete data.hireDate;
+      }
       UI.setLoading(submit, true, "Creating account...");
       try {
         const response = await api("/auth/register", {
