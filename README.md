@@ -90,7 +90,7 @@ The application is a single deployable Spring Boot service that exposes a JWT-se
 | Frontend | HTML5, CSS3, JavaScript (ES2020), Bootstrap 5.3.3, Chart.js 4.4.7, Fetch API |
 | Backend | Java 25, Spring Boot 3.5.6, Spring Web, Spring Data JPA, Spring Security, Bean Validation |
 | Authentication | JWT (jjwt 0.12.6), BCrypt |
-| Database | MySQL 8.x, Hibernate/JPA |
+| Database | MySQL 8.x / XAMPP MySQL (local), Hibernate/JPA |
 | Messaging | RabbitMQ (topic exchange, queue, dead-letter queue), Spring AMQP |
 | Reporting | OpenPDF 2.0.3 (PDF), native CSV writer |
 | Build | Maven, Maven Wrapper (3.9.9) |
@@ -161,10 +161,9 @@ Install these before starting:
    - Verify: `java -version`
    - Download: <https://adoptium.net/> (Temurin 25 is recommended)
 
-2. **MySQL 8.x** (Community Server is fine)
-   - Verify: `mysql --version`
-   - Download: <https://dev.mysql.com/downloads/mysql/>
-   - Remember the `root` password you set during installation.
+2. **MySQL** (recommended locally: **XAMPP** → start MySQL from the XAMPP Control Panel)
+   - Verify from XAMPP: run `C:\xampp\mysql\bin\mysql.exe --version` (or use phpMyAdmin).
+   - Or install MySQL 8.x Community Server: <https://dev.mysql.com/downloads/mysql/> (remember your `root` password if you set one).
 
 3. **Maven** (optional)
    - The project includes the Maven Wrapper (`mvnw.cmd`), so a separate Maven install is not required.
@@ -182,7 +181,15 @@ Install these before starting:
 
 ## Quick start (Windows)
 
-### Step 1 — Open a terminal in the project root
+### Step 1 — Open the project (VS Code or terminal)
+
+**In VS Code (recommended for development):**
+
+1. Open VS Code → **File → Open Folder** → select the `CampusLink` folder.
+2. Start **XAMPP Control Panel** and click **Start** next to **MySQL** (keep Apache off unless you want phpMyAdmin; MySQL is enough). Verify MySQL is running (green in XAMPP).
+3. Open the integrated terminal in VS Code (**Terminal → New Terminal**) and continue with Step 2.
+
+**Or in a terminal (PowerShell/CMD):**
 
 ```powershell
 cd "C:\path\to\CampusLink"
@@ -190,27 +197,38 @@ cd "C:\path\to\CampusLink"
 
 ### Step 2 — Create the database and load the demo data
 
+Use **XAMPP** for MySQL locally (the app expects MySQL/MariaDB-compatible MySQL on `localhost:3306` by default). Start **MySQL** from the XAMPP Control Panel, then load the demo schema.
+
 The SQL script drops and recreates `campuslink_db`, creates all 17 tables, inserts the demo accounts and academic data, then leaves the database ready to use.
 
-**Option A — MySQL command line (Command Prompt / cmd.exe):**
+**Option A — Command Prompt (recommended):**
 
 ```bat
-"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < database\campuslink_db.sql
+"C:\xampp\mysql\bin\mysql.exe" -u root < database\campuslink_db.sql
+```
+
+If your XAMPP MySQL has a root password set, add `-p` and enter it when prompted:
+
+```bat
+"C:\xampp\mysql\bin\mysql.exe" -u root -p < database\campuslink_db.sql
 ```
 
 **Option B — PowerShell:**
 
-PowerShell does not support the `<` redirection operator, so wrap the command with `cmd /c`:
+PowerShell does not support `<`, so wrap with `cmd /c`:
 
 ```powershell
-cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < database\campuslink_db.sql'
+cmd /c '"C:\xampp\mysql\bin\mysql.exe" -u root < database\campuslink_db.sql'
 ```
 
-**Option C — MySQL Workbench:**
+Add `-p` inside the quoted command if root has a password (you will be prompted in the console).
 
-1. Open MySQL Workbench and connect to your local server.
-2. Choose **File → Open SQL Script**, select `database/campuslink_db.sql`.
-3. Click **Execute** (the lightning icon).
+**Option C — phpMyAdmin:**
+
+1. Open `http://localhost/phpmyadmin` (after starting Apache/MySQL in XAMPP if desired, or just MySQL is enough).
+2. Go to the **Import** tab, choose `database/campuslink_db.sql`, click **Go**.
+
+**Option D — MySQL Workbench:** connect to `localhost:3306` (user `root`), then open and run `database/campuslink_db.sql`.
 
 > **Warning:** the script begins with `DROP DATABASE IF EXISTS campuslink_db;`. Any existing `campuslink_db` database will be erased.
 
@@ -223,22 +241,22 @@ SELECT COUNT(*) FROM students;   -- 8
 SELECT COUNT(*) FROM schedules;  -- 10
 ```
 
-### Step 3 — Configure the database connection
+### Step 3 — Configure the database connection (XAMPP)
 
-The defaults in `backend/src/main/resources/application.properties` are:
+Start **MySQL** in XAMPP (Control Panel). The defaults in `backend/src/main/resources/application.properties` are:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3307/campuslink_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&characterEncoding=UTF-8
+spring.datasource.url=jdbc:mysql://localhost:3306/campuslink_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&characterEncoding=UTF-8
 spring.datasource.username=root
 spring.datasource.password=
 ```
 
-The default port is `3307` because that is the local MySQL instance used by this project. If your MySQL listens on the standard `3306`, change the port in the URL (or set `CAMPUSLINK_DB_URL`).
+XAMPP MySQL uses port **3306** with user **root** and **no password** by default, so you usually do not need to change anything.
 
-If your MySQL `root` account has no password, you can run immediately. Otherwise, either:
+If your XAMPP MySQL root has a password, set it by either:
 
-- Edit `backend/src/main/resources/application.properties` and set `spring.datasource.password`, **or**
-- Set the `CAMPUSLINK_DB_PASSWORD` environment variable before starting the app (recommended, keeps secrets out of the file).
+- Editing `backend/src/main/resources/application.properties` (`spring.datasource.password=`), or
+- Setting `CAMPUSLINK_DB_PASSWORD` before starting the app (recommended).
 
 PowerShell example:
 
@@ -367,16 +385,20 @@ $env:CAMPUSLINK_DDL_AUTO = "validate"
 | `RABBITMQ_VHOST` | `/` | Virtual host (used when no URL is set) |
 | `RABBITMQ_SSL_ENABLED` | `false` | TLS for host/port mode; `amqps://` enables TLS automatically in URL mode |
 
-### Example `.env`-style PowerShell session
+### Example (PowerShell) — run from VS Code terminal or CMD
+
+XAMPP MySQL typically has **no root password**; set one only if you changed it in XAMPP/phpMyAdmin.
 
 ```powershell
+# Optional: only if you set a MySQL root password in XAMPP
 $env:CAMPUSLINK_DB_PASSWORD = "your-mysql-password"
 $env:CAMPUSLINK_DDL_AUTO = "validate"
 $env:CAMPUSLINK_RABBIT_ENABLED = "false"
-$env:CAMPUSLINK_JWT_SECRET = "replace-with-a-long-random-secret"
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
+
+In VS Code: open the folder, start MySQL in XAMPP, then run the commands above in the integrated terminal (`backend` folder). You can also run `mvnw.cmd spring-boot:run` from the `backend` directory in any terminal.
 
 ---
 
@@ -1010,10 +1032,10 @@ Token exposure is controlled by `CAMPUSLINK_EXPOSE_RESET_TOKEN`. In production t
 To return to a clean demo state:
 
 1. Stop the application.
-2. Re-run the SQL import:
+2. Re-run the SQL import (XAMPP):
    ```bat
-   "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < database\campuslink_db.sql
-   ```
+   "C:\xampp\mysql\bin\mysql.exe" -u root < database\campuslink_db.sql
+   ``` (add `-p` if your root password is set)
 3. Start the application again.
 
 This erases all changes made since the import, including new users, grades, and announcements.
