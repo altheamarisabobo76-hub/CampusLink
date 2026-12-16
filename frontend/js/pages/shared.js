@@ -10,7 +10,7 @@
   function role() { return Session.role(); }
   function isStudent() { return role() === "STUDENT"; }
   function isInstructor() { return role() === "INSTRUCTOR"; }
-  function isAdmin() { return role() === "ADMIN" || role() === "SYSTEM_ADMIN"; }
+  function isAdmin() { return role() === "ADMIN"; }
   function isSystem() { return role() === "SYSTEM_ADMIN"; }
   function can(roles) { return roles.indexOf(role()) >= 0; }
 

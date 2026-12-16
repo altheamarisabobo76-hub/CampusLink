@@ -30,7 +30,7 @@ public class ClassroomController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public List<ClassroomDtos.ClassroomResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String roomType) {
@@ -38,19 +38,19 @@ public class ClassroomController {
     }
 
     @GetMapping("/all")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public List<ClassroomDtos.ClassroomResponse> all() {
         return classroomService.all();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public ClassroomDtos.ClassroomResponse get(@PathVariable Long id) {
         return classroomService.get(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ClassroomDtos.ClassroomResponse create(
             @Valid @RequestBody ClassroomDtos.ClassroomRequest request) {
@@ -58,7 +58,7 @@ public class ClassroomController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ClassroomDtos.ClassroomResponse update(
             @PathVariable Long id,
             @Valid @RequestBody ClassroomDtos.ClassroomRequest request) {
@@ -66,7 +66,7 @@ public class ClassroomController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         classroomService.delete(id);
         return Map.of("message", "Classroom was deleted.");

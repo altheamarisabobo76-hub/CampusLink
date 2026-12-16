@@ -55,7 +55,7 @@ public class AttendanceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public AttendanceDtos.AttendanceResponse record(
             @Valid @RequestBody AttendanceDtos.AttendanceRequest request) {
@@ -63,7 +63,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/bulk")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public List<AttendanceDtos.AttendanceResponse> bulkRecord(
             @Valid @RequestBody AttendanceDtos.BulkAttendanceRequest request) {
@@ -71,7 +71,7 @@ public class AttendanceController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
     public AttendanceDtos.AttendanceResponse update(
             @PathVariable Long id,
             @Valid @RequestBody AttendanceDtos.AttendanceUpdateRequest request) {
@@ -79,7 +79,7 @@ public class AttendanceController {
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         attendanceService.delete(id);
         return Map.of("message", "Attendance record was deleted.");

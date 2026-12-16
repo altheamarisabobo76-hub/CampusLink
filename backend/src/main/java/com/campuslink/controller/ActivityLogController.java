@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/activity-logs")
-@PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+@PreAuthorize("hasRole('SYSTEM_ADMIN')")
 public class ActivityLogController {
 
     private final ActivityLogService activityLogService;

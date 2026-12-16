@@ -64,14 +64,7 @@
       });
     }
 
-    UI.qsa(".demo-account").forEach(function (button) {
-      button.addEventListener("click", function () {
-        document.getElementById("loginUsername").value = button.getAttribute("data-username");
-        document.getElementById("loginPassword").value = button.getAttribute("data-password");
-        document.getElementById("loginRole").value = "";
-        UI.toast("Credentials filled. Click Sign in to continue.", "info", 2500);
-      });
-    });
+
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -94,44 +87,20 @@
   }
 
   if (page === "register") {
-    const form = document.getElementById("registerForm");
-    const submit = document.getElementById("registerSubmit");
-    const notice = document.getElementById("registrationNotice");
-
-    loadBranding().then(function (settings) {
-      if (settings && settings.registrationEnabled === false) {
-        notice.innerHTML = '<div class="alert alert-warning py-2" style="font-size:.83rem;">' +
-          "Student self-registration is currently disabled. Please contact the registrar.</div>";
-        submit.disabled = true;
-      }
-    });
-
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      alertBox("");
-      const password = document.getElementById("regPassword").value;
-      const confirm = document.getElementById("regConfirm").value;
-      if (!validate(form)) return;
-      if (password !== confirm) {
-        alertBox("The two password fields do not match.");
-        return;
-      }
-      const data = UI.formToObject(form);
-      delete data.confirmPassword;
-      data.yearLevel = Number(data.yearLevel);
-      UI.setLoading(submit, true, "Creating account...");
-      try {
-        const response = await api("/auth/register", {
-          method: "POST", body: data, skipAuth: true, allowUnauthorized: true
-        });
-        Session.save(response);
-        UI.toast("Account created. Welcome to CampusLink!", "success", 2200);
-        setTimeout(function () { location.replace("/pages/dashboard.html"); }, 400);
-      } catch (error) {
-        alertBox(error.message || "Unable to create your account.");
-        UI.setLoading(submit, false);
-      }
-    });
+    loadBranding();
+    // Self-registration is disabled by policy (admin creates student accounts).
+    var notice = document.getElementById("registrationNotice");
+    if (notice) {
+      notice.innerHTML = '<div class="alert alert-warning py-2" style="font-size:.83rem;">' +
+        "Student self-registration is disabled. Administrators create student accounts from Student Management.</div>";
+    }
+    var form = document.getElementById("registerForm");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        alertBox("Student self-registration is disabled. Contact an administrator.");
+      });
+    }
   }
 
   if (page === "forgot") {

@@ -10,8 +10,8 @@
   const modalEl = document.getElementById("gradeModal");
   const summaryModalEl = document.getElementById("gradeSummaryModal");
   const isStudent = Page.isStudent();
-  const canManage = Page.can(["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"]);
-  const isAdmin = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
+  const canManage = Page.can(["INSTRUCTOR", "ADMIN"]);
+  const isAdmin = Page.can(["ADMIN"]);
   let rows = [];
   let currentId = null;
   let scheduleOptions = [];

@@ -6,7 +6,7 @@
   const listEl = document.getElementById("announcementList");
   const form = document.getElementById("announcementForm");
   const modalEl = document.getElementById("announcementModal");
-  const canPublish = Page.can(["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"]);
+  const canPublish = Page.can(["INSTRUCTOR", "ADMIN"]);
   const isStudent = Page.isStudent();
   let rows = [];
   let currentId = null;

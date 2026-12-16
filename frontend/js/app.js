@@ -30,28 +30,29 @@
       { page: "dashboard", href: "/pages/dashboard.html", label: "Dashboard", icon: "dashboard", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] }
     ]},
     { section: "Academic", items: [
-      { page: "students", href: "/pages/students.html", label: "Students", icon: "students", roles: ["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
-      { page: "instructors", href: "/pages/instructors.html", label: "Instructors", icon: "instructors", roles: ["ADMIN", "SYSTEM_ADMIN"] },
-      { page: "subjects", href: "/pages/subjects.html", label: "Subjects", icon: "subjects", roles: ["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
-      { page: "classrooms", href: "/pages/classrooms.html", label: "Classrooms", icon: "classrooms", roles: ["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
-      { page: "schedules", href: "/pages/schedules.html", label: "Schedules", icon: "schedules", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Schedule", INSTRUCTOR: "My Schedule" } },
-      { page: "enrollments", href: "/pages/enrollments.html", label: "Enrollments", icon: "enrollments", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Enrollments" } }
+      // Admin-only academic management pages. Instructors access student lists via schedules/attendance contexts.
+      { page: "students", href: "/pages/students.html", label: "Students", icon: "students", roles: ["ADMIN"] },
+      { page: "instructors", href: "/pages/instructors.html", label: "Instructors", icon: "instructors", roles: ["ADMIN"] },
+      { page: "subjects", href: "/pages/subjects.html", label: "Subjects", icon: "subjects", roles: ["ADMIN"] },
+      { page: "classrooms", href: "/pages/classrooms.html", label: "Classrooms", icon: "classrooms", roles: ["ADMIN"] },
+      { page: "schedules", href: "/pages/schedules.html", label: "Schedules", icon: "schedules", roles: ["STUDENT", "INSTRUCTOR", "ADMIN"], labels: { STUDENT: "My Schedule", INSTRUCTOR: "My Schedule" } },
+      { page: "enrollments", href: "/pages/enrollments.html", label: "Enrollments", icon: "enrollments", roles: ["ADMIN"] }
     ]},
     { section: "Records", items: [
-      { page: "attendance", href: "/pages/attendance.html", label: "Attendance", icon: "attendance", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Attendance" } },
-      { page: "grades", href: "/pages/grades.html", label: "Grades", icon: "grades", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], labels: { STUDENT: "My Grades" } }
+      { page: "attendance", href: "/pages/attendance.html", label: "Attendance", icon: "attendance", roles: ["STUDENT", "INSTRUCTOR", "ADMIN"], labels: { STUDENT: "My Attendance" } },
+      { page: "grades", href: "/pages/grades.html", label: "Grades", icon: "grades", roles: ["STUDENT", "INSTRUCTOR", "ADMIN"], labels: { STUDENT: "My Grades" } }
     ]},
     { section: "Communication", items: [
-      { page: "announcements", href: "/pages/announcements.html", label: "Announcements", icon: "announcements", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"] },
-      { page: "notifications", href: "/pages/notifications.html", label: "Notifications", icon: "notifications", roles: ["STUDENT", "INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"], badge: true }
+      { page: "announcements", href: "/pages/announcements.html", label: "Announcements", icon: "announcements", roles: ["STUDENT", "INSTRUCTOR", "ADMIN"] },
+      { page: "notifications", href: "/pages/notifications.html", label: "Notifications", icon: "notifications", roles: ["STUDENT", "INSTRUCTOR", "ADMIN"], badge: true }
     ]},
     { section: "Insights", items: [
-      { page: "reports", href: "/pages/reports.html", label: "Reports", icon: "reports", roles: ["ADMIN", "SYSTEM_ADMIN"] },
-      { page: "activity-logs", href: "/pages/activity-logs.html", label: "Activity Logs", icon: "activity", roles: ["ADMIN", "SYSTEM_ADMIN"] }
+      { page: "reports", href: "/pages/reports.html", label: "Reports", icon: "reports", roles: ["ADMIN"] },
+      { page: "activity-logs", href: "/pages/activity-logs.html", label: "Activity Logs", icon: "activity", roles: ["SYSTEM_ADMIN"] }
     ]},
     { section: "Administration", items: [
-      { page: "users", href: "/pages/users.html", label: "User Accounts", icon: "users", roles: ["ADMIN", "SYSTEM_ADMIN"] },
-      { page: "settings", href: "/pages/settings.html", label: "Settings", icon: "settings", roles: ["ADMIN", "SYSTEM_ADMIN"] },
+      { page: "users", href: "/pages/users.html", label: "User Accounts", icon: "users", roles: ["SYSTEM_ADMIN"] },
+      { page: "settings", href: "/pages/settings.html", label: "Settings", icon: "settings", roles: ["SYSTEM_ADMIN"] },
       { page: "integration", href: "/pages/integration.html", label: "Integration", icon: "integration", roles: ["SYSTEM_ADMIN"] }
     ]},
     { section: "Account", items: [
@@ -105,8 +106,9 @@
       '<div class="flex-grow-1 min-w-0">' +
       (meta.section ? '<div class="page-sub">' + UI.escapeHtml(meta.section) + '</div>' : '') +
       '<h1 class="page-heading text-truncate">' + UI.escapeHtml(meta.title) + '</h1></div>' +
-      '<a class="btn icon-btn" href="/pages/notifications.html" title="Notifications" aria-label="Notifications">' +
-      UI.icon("notifications") + '<span class="dot" id="topbarDot" style="display:none"></span></a>' +
+      (currentUser.role === "SYSTEM_ADMIN" ? "" :
+        '<a class="btn icon-btn" href="/pages/notifications.html" title="Notifications" aria-label="Notifications">' +
+        UI.icon("notifications") + '<span class="dot" id="topbarDot" style="display:none"></span></a>') +
       '<div class="dropdown">' +
       '<button class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">' +
       UI.avatar(currentUser) +
@@ -161,6 +163,10 @@
       location.replace("/index.html");
       return null;
     }
+    if (!isPageAllowedForRole(page, currentUser.role)) {
+      location.replace("/pages/dashboard.html");
+      return null;
+    }
     document.title = ((PAGE_META[page] && PAGE_META[page].title) || "CampusLink") + " · CampusLink";
     renderSidebar(page);
     renderTopbar(page);
@@ -171,9 +177,28 @@
     return currentUser;
   })();
 
+  function isPageAllowedForRole(page, role) {
+    for (var g = 0; g < NAV.length; g++) {
+      var items = NAV[g].items;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].page === page) {
+          return items[i].roles.indexOf(role) >= 0;
+        }
+      }
+    }
+    // Unknown page: allow if authenticated (e.g., profile already handled)
+    return true;
+  }
+
   function initPage(fn) {
     ready.then(function (me) {
       if (!me) return;
+      var page = document.body.getAttribute("data-page") || "";
+      if (!isPageAllowedForRole(page, me.role)) {
+        UI.toast("You do not have access to that page.", "danger", 4000);
+        location.replace("/pages/dashboard.html");
+        return;
+      }
       Promise.resolve(fn(me)).catch(function (error) {
         console.error(error);
         UI.toast(error && error.message ? error.message : "Something went wrong while loading this page.", "danger", 6000);

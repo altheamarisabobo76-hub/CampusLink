@@ -48,21 +48,21 @@ public class SubjectController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public SubjectDtos.SubjectResponse create(@Valid @RequestBody SubjectDtos.SubjectRequest request) {
         return subjectService.create(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public SubjectDtos.SubjectResponse update(@PathVariable Long id,
                                               @Valid @RequestBody SubjectDtos.SubjectRequest request) {
         return subjectService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         subjectService.delete(id);
         return Map.of("message", "Subject was deleted.");

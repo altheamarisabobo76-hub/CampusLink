@@ -8,8 +8,8 @@
   const countEl = document.getElementById("scheduleCount");
   const form = document.getElementById("scheduleForm");
   const modalEl = document.getElementById("scheduleModal");
-  const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
-  const canViewStudents = Page.can(["ADMIN", "SYSTEM_ADMIN", "INSTRUCTOR"]);
+  const canManage = Page.can(["ADMIN"]);
+  const canViewStudents = Page.can(["ADMIN", "INSTRUCTOR"]);
   const isStudent = Page.isStudent();
   let rows = [];
   let currentId = null;

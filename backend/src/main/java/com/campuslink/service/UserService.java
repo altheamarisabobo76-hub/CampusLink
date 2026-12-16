@@ -62,9 +62,14 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserDtos.UserSummary> list(String q, String role, String status) {
         Role.RoleName roleValue = parseRoleFilter(role);
+        // Student accounts are managed via Student Management, not User Accounts.
+        if (roleValue == Role.RoleName.STUDENT) {
+            return List.of();
+        }
         User.Status statusValue = parseStatus(status);
-        return userRepository.search(blankToNull(q), roleValue, statusValue)
-                .stream().map(UserDtos.UserSummary::from).toList();
+        return userRepository.search(blankToNull(q), roleValue, statusValue).stream()
+                .filter(u -> u.getRole() != null && u.getRole().getName() != Role.RoleName.STUDENT)
+                .map(UserDtos.UserSummary::from).toList();
     }
 
     @Transactional(readOnly = true)
@@ -75,6 +80,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserDtos.RoleSummary> roles() {
         return roleRepository.findAll().stream()
+                .filter(role -> role.getName() != Role.RoleName.STUDENT)
                 .sorted((a, b) -> a.getName().compareTo(b.getName()))
                 .map(role -> new UserDtos.RoleSummary(role.getId(), role.getName().name(),
                         role.getDescription(), userRepository.countByRole_Name(role.getName())))
@@ -92,7 +98,11 @@ public class UserService {
         if (userRepository.existsByEmail(request.email().trim().toLowerCase())) {
             throw new BadRequestException("Email already exists.");
         }
-        Role role = roleRepository.findByName(parseRole(request.role()))
+        Role.RoleName parsedRole = parseRole(request.role());
+        if (parsedRole == Role.RoleName.STUDENT) {
+            throw new BadRequestException("Student accounts are managed from Student Management.");
+        }
+        Role role = roleRepository.findByName(parsedRole)
                 .orElseThrow(() -> new BadRequestException("Selected role does not exist."));
 
         User user = new User();
@@ -114,6 +124,12 @@ public class UserService {
     public UserDtos.UserSummary update(Long id, UserDtos.UserRequest request) {
         User user = findUser(id);
         Role.RoleName requestedRole = parseRole(request.role());
+        if (requestedRole == Role.RoleName.STUDENT) {
+            throw new BadRequestException("Student accounts are managed from Student Management.");
+        }
+        if (user.getRole().getName() == Role.RoleName.STUDENT) {
+            throw new BadRequestException("Student accounts cannot be managed from User Accounts.");
+        }
         User.Status requestedStatus = parseStatus(request.status());
 
         if (user.getId().equals(currentUserService.getUserId()) && requestedRole != user.getRole().getName()) {
@@ -210,6 +226,9 @@ public class UserService {
     @Transactional
     public void delete(Long id) {
         User user = findUser(id);
+        if (user.getRole().getName() == Role.RoleName.STUDENT) {
+            throw new BadRequestException("Student accounts are managed from Student Management.");
+        }
         if (user.getId().equals(currentUserService.getUserId())) {
             throw new BadRequestException("You cannot delete your own account.");
         }

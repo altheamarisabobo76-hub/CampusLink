@@ -40,7 +40,7 @@
     isInstructor() { return Session.role() === "INSTRUCTOR"; },
     isAdmin() { return Session.role() === "ADMIN"; },
     isSystemAdmin() { return Session.role() === "SYSTEM_ADMIN"; },
-    isAcademicAdmin() { return Session.isAdmin() || Session.isSystemAdmin(); }
+    isAcademicAdmin() { return Session.isAdmin(); }
   };
 
   class ApiError extends Error {

@@ -290,7 +290,11 @@
       '<div class="col-lg-4">' + card("Attendance trend", '<div class="chart-box chart-sm"><canvas id="attendanceTrendChart"></canvas></div>') + "</div>" +
       "</div>" +
       '<div class="row g-3">' +
-      '<div class="col-lg-5">' + card("Recent system activity", activityList(data.recentActivities)) + "</div>" +
+      '<div class="col-lg-5">' + card("Academic management",
+        '<a class="list-row text-decoration-none" href="/pages/students.html"><div class="flex-grow-1 fw-semibold">Student records</div>' + UI.icon("chevron") + "</a>" +
+        '<a class="list-row text-decoration-none" href="/pages/subjects.html"><div class="flex-grow-1 fw-semibold">Subjects and curriculum</div>' + UI.icon("chevron") + "</a>" +
+        '<a class="list-row text-decoration-none" href="/pages/enrollments.html"><div class="flex-grow-1 fw-semibold">Enrollments</div>' + UI.icon("chevron") + "</a>" +
+        '<a class="list-row text-decoration-none" href="/pages/reports.html"><div class="flex-grow-1 fw-semibold">Academic reports</div>' + UI.icon("chevron") + "</a>") + "</div>" +
       '<div class="col-lg-4">' + card("Today's classes", scheduleList(data.todaySchedule, "No classes scheduled today.")) + "</div>" +
       '<div class="col-lg-3">' + card("Announcements", announcementList(data.announcements)) + "</div>" +
       "</div>";

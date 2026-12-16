@@ -8,7 +8,7 @@
   const form = document.getElementById("instructorForm");
   const modalEl = document.getElementById("instructorModal");
   const viewModalEl = document.getElementById("instructorViewModal");
-  const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
+  const canManage = Page.can(["ADMIN"]);
   let rows = [];
   let currentId = null;
 

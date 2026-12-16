@@ -30,7 +30,7 @@ public class EnrollmentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public List<EnrollmentDtos.EnrollmentResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long scheduleId,
@@ -46,7 +46,7 @@ public class EnrollmentController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public EnrollmentDtos.EnrollmentResponse create(
             @Valid @RequestBody EnrollmentDtos.EnrollmentRequest request) {
@@ -54,7 +54,7 @@ public class EnrollmentController {
     }
 
     @PostMapping("/bulk")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public EnrollmentDtos.BulkEnrollmentResponse createBulk(
             @Valid @RequestBody EnrollmentDtos.BulkEnrollmentRequest request) {
@@ -62,7 +62,7 @@ public class EnrollmentController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public EnrollmentDtos.EnrollmentResponse update(
             @PathVariable Long id,
             @Valid @RequestBody EnrollmentDtos.EnrollmentRequest request) {
@@ -70,7 +70,7 @@ public class EnrollmentController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         enrollmentService.delete(id);
         return Map.of("message", "Enrollment was removed.");
