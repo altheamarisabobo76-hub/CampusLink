@@ -30,7 +30,7 @@ public class StudentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<StudentDtos.StudentResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String program,
@@ -39,7 +39,7 @@ public class StudentController {
     }
 
     @GetMapping("/options")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<StudentDtos.StudentOption> options() {
         return studentService.options();
     }
@@ -51,27 +51,26 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR','STUDENT')")
     public StudentDtos.StudentResponse get(@PathVariable Long id) {
         return studentService.get(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public StudentDtos.StudentResponse create(@Valid @RequestBody StudentDtos.StudentRequest request) {
         return studentService.create(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public StudentDtos.StudentResponse update(@PathVariable Long id,
                                               @Valid @RequestBody StudentDtos.StudentRequest request) {
         return studentService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         studentService.delete(id);
         return Map.of("message", "Student and related academic records were deleted.");

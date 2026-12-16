@@ -49,7 +49,7 @@ public class AnnouncementController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public AnnouncementDtos.AnnouncementResponse create(
             @Valid @RequestBody AnnouncementDtos.AnnouncementRequest request) {
@@ -57,7 +57,7 @@ public class AnnouncementController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     public AnnouncementDtos.AnnouncementResponse update(
             @PathVariable Long id,
             @Valid @RequestBody AnnouncementDtos.AnnouncementRequest request) {
@@ -65,7 +65,7 @@ public class AnnouncementController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         announcementService.delete(id);
         return Map.of("message", "Announcement was deleted.");

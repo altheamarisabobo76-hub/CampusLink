@@ -30,7 +30,7 @@ public class InstructorController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<InstructorDtos.InstructorResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String department) {
@@ -38,19 +38,19 @@ public class InstructorController {
     }
 
     @GetMapping("/options")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<InstructorDtos.InstructorOption> options() {
         return instructorService.options();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public InstructorDtos.InstructorResponse get(@PathVariable Long id) {
         return instructorService.get(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public InstructorDtos.InstructorResponse create(
             @Valid @RequestBody InstructorDtos.InstructorRequest request) {
@@ -58,7 +58,7 @@ public class InstructorController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public InstructorDtos.InstructorResponse update(
             @PathVariable Long id,
             @Valid @RequestBody InstructorDtos.InstructorRequest request) {
@@ -66,7 +66,7 @@ public class InstructorController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         instructorService.delete(id);
         return Map.of("message", "Instructor account was deleted.");

@@ -23,7 +23,7 @@ public class SettingsController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public List<SettingsDtos.SettingResponse> all() {
         return settingsService.getAll();
     }

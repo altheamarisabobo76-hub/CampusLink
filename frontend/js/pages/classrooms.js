@@ -6,7 +6,7 @@
   const cards = document.getElementById("classroomCards");
   const form = document.getElementById("classroomForm");
   const modalEl = document.getElementById("classroomModal");
-  const canManage = Page.can(["ADMIN"]);
+  const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
   let rows = [];
   let currentId = null;
 

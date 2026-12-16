@@ -31,7 +31,6 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     public AuthDtos.LoginResponse register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
         return authService.register(request);
     }

@@ -29,13 +29,12 @@
   function renderStats() {
     const active = rows.filter(function (r) { return r.status === "ACTIVE"; }).length;
     const locked = rows.filter(function (r) { return r.status === "LOCKED"; }).length;
-    const admins = rows.filter(function (r) { return r.role === "ADMIN"; }).length;
-    const sysAdmins = rows.filter(function (r) { return r.role === "SYSTEM_ADMIN"; }).length;
+    const admins = rows.filter(function (r) { return r.role === "ADMIN" || r.role === "SYSTEM_ADMIN"; }).length;
     statsEl.innerHTML =
-      statCard("Staff accounts", rows.length, "Admins and instructors (students managed separately)", "users") +
+      statCard("User accounts", rows.length, "Matching the current filter", "users") +
       statCard("Active", active, "Can sign in", "check", "accent-teal") +
       statCard("Locked", locked, "Require a reset", "lock", locked ? "accent-rose" : "accent-violet") +
-      statCard("Administrators", admins + sysAdmins, "ADMIN + SYSTEM_ADMIN", "settings", "accent-amber");
+      statCard("Administrators", admins, "ADMIN + SYSTEM_ADMIN", "settings", "accent-amber");
   }
 
   function actions(row) {
@@ -63,7 +62,7 @@
         (row.failedLoginAttempts || 0) + "</span></td>" +
         "<td>" + actions(row) + "</td></tr>";
     }).join("") : Page.emptyRow(7, "No users found", "Adjust the filters or add a new account.");
-    countEl.textContent = rows.length + (rows.length === 1 ? " account" : " accounts") + " (students hidden)";
+    countEl.textContent = rows.length + (rows.length === 1 ? " user account" : " user accounts");
   }
 
   async function load() {
@@ -86,7 +85,7 @@
   async function loadRoles() {
     try {
       const roles = await api("/users/roles");
-      const allowed = roles.filter(function (r) { return r.name !== "STUDENT"; });
+      const allowed = roles.filter(function (r) { return isSystem || (r.name !== "ADMIN" && r.name !== "SYSTEM_ADMIN"); });
       Page.fillSelect(document.getElementById("userRoleFilter"), allowed, "name", function (r) {
         return UI.prettyEnum(r.name) + " (" + r.userCount + ")";
       }, "All roles");

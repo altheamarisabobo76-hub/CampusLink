@@ -41,7 +41,7 @@ public class DashboardController {
     }
 
     @GetMapping("/admin")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public Object adminDashboard() {
         return dashboardService.adminDashboard();
     }

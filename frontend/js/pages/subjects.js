@@ -7,7 +7,7 @@
   const countEl = document.getElementById("subjectsCount");
   const form = document.getElementById("subjectForm");
   const modalEl = document.getElementById("subjectModal");
-  const canManage = Page.can(["ADMIN"]);
+  const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
   let rows = [];
   let currentId = null;
 

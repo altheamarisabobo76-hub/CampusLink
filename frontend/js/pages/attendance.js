@@ -6,7 +6,7 @@
   const tbody = document.getElementById("attendanceTableBody");
   const statsEl = document.getElementById("attendanceStats");
   const countEl = document.getElementById("attendanceCount");
-  const canRecord = Page.can(["INSTRUCTOR", "ADMIN"]);
+  const canRecord = Page.can(["INSTRUCTOR", "ADMIN", "SYSTEM_ADMIN"]);
   const isStudent = Page.isStudent();
   const recordModalEl = document.getElementById("recordAttendanceModal");
   const editModalEl = document.getElementById("attendanceEditModal");

@@ -30,7 +30,6 @@ public class ScheduleController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public List<ScheduleDtos.ScheduleResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long instructorId,
@@ -46,45 +45,42 @@ public class ScheduleController {
     }
 
     @GetMapping("/my")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR','STUDENT')")
     public List<ScheduleDtos.ScheduleResponse> my() {
         return scheduleService.my();
     }
 
     @GetMapping("/today")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR','STUDENT')")
     public List<ScheduleDtos.ScheduleResponse> today() {
         return scheduleService.today();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR','STUDENT')")
     public ScheduleDtos.ScheduleResponse get(@PathVariable Long id) {
         return scheduleService.get(id);
     }
 
     @GetMapping("/{id}/students")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<ScheduleDtos.ScheduleStudentResponse> students(@PathVariable Long id) {
         return scheduleService.students(id);
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ScheduleDtos.ScheduleResponse create(@Valid @RequestBody ScheduleDtos.ScheduleRequest request) {
         return scheduleService.create(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public ScheduleDtos.ScheduleResponse update(@PathVariable Long id,
                                                 @Valid @RequestBody ScheduleDtos.ScheduleRequest request) {
         return scheduleService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         scheduleService.delete(id);
         return Map.of("message", "Schedule was deleted.");

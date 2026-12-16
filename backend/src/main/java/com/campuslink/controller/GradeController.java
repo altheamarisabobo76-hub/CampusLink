@@ -30,7 +30,6 @@ public class GradeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public List<GradeDtos.GradeResponse> list(
             @RequestParam(required = false) Long studentId,
             @RequestParam(required = false) Long scheduleId,
@@ -48,27 +47,27 @@ public class GradeController {
     }
 
     @GetMapping("/summary")
-    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','SYSTEM_ADMIN','INSTRUCTOR')")
     public List<GradeDtos.GradeSummaryRow> summary() {
         return gradeService.summaryByStudent();
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public GradeDtos.GradeResponse create(@Valid @RequestBody GradeDtos.GradeRequest request) {
         return gradeService.create(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     public GradeDtos.GradeResponse update(@PathVariable Long id,
                                           @Valid @RequestBody GradeDtos.GradeRequest request) {
         return gradeService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR','ADMIN','SYSTEM_ADMIN')")
     public Map<String, String> delete(@PathVariable Long id) {
         gradeService.delete(id);
         return Map.of("message", "Grade record was deleted.");

@@ -8,7 +8,7 @@
   const form = document.getElementById("enrollmentForm");
   const modalEl = document.getElementById("enrollmentModal");
   const wizardModal = document.getElementById("enrollWizardModal");
-  const canManage = Page.can(["ADMIN"]);
+  const canManage = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
   const isStudent = Page.isStudent();
   const isInstructor = Page.isInstructor();
   let rows = [];

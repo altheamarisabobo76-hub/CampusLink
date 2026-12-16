@@ -5,7 +5,7 @@
   const api = window.CampusLink.api;
   const download = window.CampusLink.download;
   const root = document.getElementById("reportsRoot");
-  const canView = Page.can(["ADMIN"]);
+  const canView = Page.can(["ADMIN", "SYSTEM_ADMIN"]);
   let activeTab = "overview";
   let overview = null;
   let scheduleOptions = [];
