@@ -2,14 +2,17 @@ package com.campuslink.config;
 
 import com.campuslink.entity.Role;
 import com.campuslink.entity.SystemSetting;
+import com.campuslink.entity.User;
 import com.campuslink.repository.RoleRepository;
 import com.campuslink.repository.SystemSettingRepository;
+import com.campuslink.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +27,21 @@ public class DataInitializer implements ApplicationRunner {
 
     private final RoleRepository roleRepository;
     private final SystemSettingRepository settingRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${app.seed.enabled:true}")
     private boolean seedEnabled;
 
-    public DataInitializer(RoleRepository roleRepository, SystemSettingRepository settingRepository) {
+    @Value("${app.demo-accounts.fix-passwords:true}")
+    private boolean fixDemoAccountPasswords;
+
+    public DataInitializer(RoleRepository roleRepository, SystemSettingRepository settingRepository,
+                           UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.roleRepository = roleRepository;
         this.settingRepository = settingRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -61,6 +72,8 @@ public class DataInitializer implements ApplicationRunner {
 
         settings.forEach((key, value) -> seedSetting(key, value[0], value[2], value[1]));
 
+        fixDemoAccountPasswords();
+
         log.info("CampusLink reference data is ready (roles and system settings).");
     }
 
@@ -81,6 +94,59 @@ public class DataInitializer implements ApplicationRunner {
             setting.setDescription(description);
             setting.setCategory(category);
             settingRepository.save(setting);
+        }
+    }
+
+    /**
+     * Ensures the known demo accounts can log in with their documented passwords.
+     * This is safe for hosted demos (Render) where the DB may have drifted; it only
+     * touches the specific demo usernames.
+     */
+    private void fixDemoAccountPasswords() {
+        if (!fixDemoAccountPasswords) {
+            return;
+        }
+        Map<String, String> demoPasswords = new LinkedHashMap<>();
+        // Students
+        demoPasswords.put("student01", "Student@123");
+        demoPasswords.put("student02", "Student@123");
+        demoPasswords.put("student03", "Student@123");
+        demoPasswords.put("student04", "Student@123");
+        demoPasswords.put("student05", "Student@123");
+        demoPasswords.put("student06", "Student@123");
+        demoPasswords.put("student07", "Student@123");
+        demoPasswords.put("student08", "Student@123");
+        // Instructors
+        demoPasswords.put("instructor01", "Instructor@123");
+        demoPasswords.put("instructor02", "Instructor@123");
+        demoPasswords.put("instructor03", "Instructor@123");
+        demoPasswords.put("instructor04", "Instructor@123");
+        // Admins (keep demo usable)
+        demoPasswords.put("admin01", "Admin@123");
+        demoPasswords.put("admin02", "Admin@123");
+        demoPasswords.put("sysadmin01", "SysAdmin@123");
+
+        int fixed = 0;
+        for (Map.Entry<String, String> entry : demoPasswords.entrySet()) {
+            User user = userRepository.findByUsername(entry.getKey()).orElse(null);
+            if (user == null) {
+                continue;
+            }
+            // Only reset when the stored hash does not match the documented password.
+            if (!passwordEncoder.matches(entry.getValue(), user.getPasswordHash())) {
+                user.setPasswordHash(passwordEncoder.encode(entry.getValue()));
+                user.setFailedLoginAttempts(0);
+                user.setLockedUntil(null);
+                if (user.getStatus() != User.Status.ACTIVE) {
+                    user.setStatus(User.Status.ACTIVE);
+                }
+                userRepository.save(user);
+                fixed++;
+                log.info("Reset demo account password/state for username={}", entry.getKey());
+            }
+        }
+        if (fixed > 0) {
+            log.info("Fixed {} demo account password(s).", fixed);
         }
     }
 }
