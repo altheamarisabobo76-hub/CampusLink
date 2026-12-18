@@ -132,21 +132,27 @@ public class DataInitializer implements ApplicationRunner {
             if (user == null) {
                 continue;
             }
-            // Only reset when the stored hash does not match the documented password.
-            if (!passwordEncoder.matches(entry.getValue(), user.getPasswordHash())) {
+            boolean changed = false;
+            // Reset when the stored hash does not match the documented password.
+            if (user.getPasswordHash() == null || !passwordEncoder.matches(entry.getValue(), user.getPasswordHash())) {
                 user.setPasswordHash(passwordEncoder.encode(entry.getValue()));
+                changed = true;
+            }
+            // Also clear lockout/failed attempts so demo accounts are always usable.
+            if (user.getFailedLoginAttempts() != 0 || user.getLockedUntil() != null || user.getStatus() != User.Status.ACTIVE) {
                 user.setFailedLoginAttempts(0);
                 user.setLockedUntil(null);
-                if (user.getStatus() != User.Status.ACTIVE) {
-                    user.setStatus(User.Status.ACTIVE);
-                }
+                user.setStatus(User.Status.ACTIVE);
+                changed = true;
+            }
+            if (changed) {
                 userRepository.save(user);
                 fixed++;
                 log.info("Reset demo account password/state for username={}", entry.getKey());
             }
         }
         if (fixed > 0) {
-            log.info("Fixed {} demo account password(s).", fixed);
+            log.info("Fixed {} demo account(s).", fixed);
         }
     }
 }
