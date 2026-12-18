@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Component
-@Order(1)
+@Order(10) // Run after DemoDataSeeder (Order 2) so demo-password fixes apply even on fresh seeded DBs
 public class DataInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
